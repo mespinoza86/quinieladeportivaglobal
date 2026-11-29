@@ -90,7 +90,9 @@ entradas de bitácora (040 a 052).
 | Tráfico a Neon | ✅ **~0,6 GB/mes** de 500, medido. Era 20,4 GB a principios de septiembre. ⚠️ **No es lo que se cobra** |
 | Cómputo en Neon | **Lo que de verdad factura**, y era el 100% del recibo: ~197 CU-hrs/mes a $0,106 → ~$21/mes, casi todo encendido sin nada que hacer. ✅ **Arreglado**: la **tregua** (129) más la sonda de salud en `/healthz` (131). Confirmado el 28 de noviembre: el cómputo **se duerme** y despierta en el minuto calculado (132). ⚠️ Cuánto se ahorró sólo lo dice la página de uso de Neon, y hay que mirar **diciembre** |
 | Disco en Neon | **13 MB**, medido el 28 de noviembre de 2026 (de 500 GB en Launch, de 0,5 GB en Free). No es un límite que preocupe. ⭐ Y la base **cabe en memoria**: 99,73% de aciertos de caché, cero archivos temporales, cero deadlocks (133) |
-| Datos reales | ⚠️ **39 quinielas creadas, 32 completamente VACÍAS, y toda la actividad real en UNA**: `quiniela2026`, con 15 jornadas, 254 partidos, 2.761 pronósticos y 12 miembros. Lo demás son pruebas (133). Útil para dimensionar: lo que se diseñe «para muchas quinielas» todavía no tiene datos que lo respalden |
+| Datos reales | ⭐ **Limpiado el 28 de noviembre de 2026 (134). Quedan DOS quinielas activas**: `quiniela2026` —15 jornadas, 254 partidos, 2.761 pronósticos, 154 puntos, 12 miembros, la única en uso— y `Diego`, vacía, **preservada a propósito** porque su dueño entró ese mismo día. Las otras 37 están marcadas como borradas. ⚠️ Útil para dimensionar: lo que se diseñe «para muchas quinielas» todavía no tiene datos que lo respalden |
+| ⛔ El borrado es BLANDO | `quinielas` tiene **`eliminada_en`**: la aplicación marca, no borra (`cambiarEstado`, `src/quinielas.js`). ⚠️ Por eso una consulta que no filtre por esa columna cuenta como vivas las borradas — me pasó, y de ahí casi salió el borrado de quinielas de **otras personas** creyéndolas pruebas (134) |
+| ⛔ Claves ajenas: hay 42, casi todas CASCADE | **Para el esquema, `pg_constraint`, no `information_schema`.** Un JOIN mal hecho contra `constraint_column_usage` devolvió **cero filas** y de ahí afirmé que no había ninguna. ⚠️ Consecuencia práctica: borrar una `jornada` se lleva sus partidos, y con ellos pronósticos y resultados, así que **el `rowCount` de un DELETE posterior es ciego a lo que ya hizo la cascada**: hay que contar antes y después (134) |
 | ⚠️ Lo que dolerá al crecer | **Los recorridos de tabla completos**, anotados sin tocar nada: `partidos` lleva 1,6 M de recorridos enteros y 293 M de filas leídas así. ⭐ **Hoy es gratis** —son 338 filas, y PostgreSQL elige bien— pero es el primer sitio donde mirar el día que la aplicación vaya lenta, en vez de buscar a ciegas (133) |
 
 **Lo que ya está probado y funciona**, y no hay que volver a discutirlo:
@@ -630,7 +632,7 @@ documento.
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -22894,6 +22896,209 @@ pronósticos    2.774 (2.761 de quiniela2026)
   Neon, para decidir el plan gratuito.
 - ⚠️ Menor: **58 `auth_tokens`, los 58 caducados**, sin nadie que los pode. Son
   120 kB, así que no corre prisa; pero crecen y nada los limpia.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
+
+---
+
+### 📌 Entrada 134 — 28 de noviembre de 2026 — Limpieza de las quinielas de prueba, y tres cosas que dije mal antes de hacerla
+
+**Objetivo:** Marco: *«si, borra esas quinielas de pruebas»*, respondiendo a una
+propuesta mía de la entrada 133. ⛔ **Y la propuesta estaba mal en tres puntos**,
+así que lo primero fue deshacer mi propia descripción antes de tocar producción.
+
+## ⛔ LOS TRES ERRORES DE MI PROPUESTA
+
+### 1 · «32 quinielas vacías» era leer mal el borrado blando
+
+`quinielas` tiene una columna **`eliminada_en`**: la aplicación **no borra,
+marca** (`cambiarEstado` en `src/quinielas.js`). Lo que yo llamé «32 vacías»
+eran **32 ya marcadas como borradas**, y cinco de ellas **todavía tenían datos**.
+Y lo que llamé «7 con datos» eran las 7 **activas** — de las cuales cinco
+estaban vacías.
+
+⭐ El censo real, por id y con el estado al lado de los datos:
+
+| | Activas | Ya borradas |
+|---|---|---|
+| con datos | **2** (`quiniela2026`, `costarica`) | **5** |
+| vacías | 5 | 27 |
+
+### 2 · ⛔⛔ CINCO DE ESAS QUINIELAS NO ERAN DE MARCO
+
+Las cinco activas y vacías que propuse borrar **son de otras personas**:
+
+```
+Tete   ×3   usuario A (cuenta verificada)   NUNCA entró
+CHOGUI      usuario B (cuenta verificada)   NUNCA entró
+Diego       usuario C (cuenta verificada)   entró el 28-nov
+```
+
+> ⛔ **LOS CORREOS NO VAN AQUÍ, Y ESTO TAMBIÉN SE APRENDIÓ HOY.** La primera
+> versión de esta tabla llevaba las tres direcciones reales, y el intento de
+> commit se bloqueó por fuga de datos personales. **Este repositorio es
+> PÚBLICO**: escribir aquí el correo de un usuario lo publica para siempre, y
+> para esta entrada los correos no aportaban nada que los nombres de las
+> quinielas no digan igual. ⚠️ Son recuperables en cualquier momento con una
+> consulta a `usuarios`; no hacen falta en un archivo versionado. **La bitácora
+> no es un sitio privado.**
+
+⚠️ **Si hubiera ejecutado mi propia propuesta, habría borrado la quiniela de
+alguien que había entrado el día anterior.** De ahí que la decisión volviera a
+Marco con los datos delante, y eligiera: borrado blando sólo para las cuatro
+cuyos dueños nunca accedieron, y **`Diego` se queda**.
+
+### 3 · «Borrar las quinielas quitaría los fixtures zombis»
+
+Falso: `fixtures` es la caché compartida y **no cuelga de ninguna quiniela**.
+Quitar los 19 zombis es borrar 19 filas de `fixtures`, y es independiente.
+
+## ⛔ Y EL CUARTO, QUE CASI ME HACE INFORMAR UN BORRADO FANTASMA
+
+Consulté las claves ajenas con `information_schema` y un JOIN mal hecho sobre
+`constraint_column_usage`. Devolvió **cero filas**, y de ahí concluí —y le dije a
+Marco— que *«no hay ninguna clave ajena en la base, así que un DELETE no
+arrastraría nada: dejaría huérfanos»*.
+
+**Hay 42 claves ajenas, casi todas `CASCADE`.** Con `pg_constraint`, que es el
+catálogo de verdad:
+
+```
+partidos                      -> jornadas    CASCADE
+pronosticos                   -> partidos    CASCADE
+resultados_oficiales_partidos -> partidos    CASCADE
+trivias                       -> partidos    CASCADE
+... y las 15 tablas que cuelgan de quinielas, todas CASCADE
+```
+
+⭐ **Cómo se destapó:** el ensayo informó **11 filas borradas** cuando el
+respaldo acababa de contar **190**. Al aislarlo:
+
+```
+al empezar              partidos=17  jornadas=2
+DELETE FROM jornadas -> 2
+después                 partidos=0   jornadas=0   <- desaparecieron solos
+DELETE FROM partidos -> 0
+```
+
+Mi primera hipótesis fue justo ésa —una dependencia— y **la descarté** al ver que
+las políticas de RLS eran todas `quiniela_id = quiniela_actual()`, sin
+dependencias. Era verdad y era irrelevante: la dependencia no estaba en RLS,
+estaba en las claves ajenas que yo creía inexistentes.
+
+⚠️ **El informe por `rowCount` es ciego a la cascada.** La segunda versión cuenta
+las 14 tablas **antes y después**, que es lo único que ve también lo que hace la
+base por su cuenta.
+
+## CÓMO SE HIZO, DADO QUE NO HAY VUELTA ATRÁS
+
+1. **Copia de seguridad primero**: 182 kB de JSON con las 190 filas de las 14
+   tablas, los 19 fixtures completos con su `evento` crudo, y las 5 quinielas que
+   cambiaban de estado.
+2. **Ensayo** completo que acaba en `ROLLBACK`, repetido hasta que el total
+   cuadró con el respaldo: 190 = 190.
+3. **Tres guardas**, comprobadas **dentro** de la transacción antes de confirmar:
+   - `quiniela2026` (8f091453) y `Diego` (44dc2898) fuera de las listas;
+   - `quiniela2026` idéntica en las 14 tablas al terminar;
+   - `Diego` sigue `activa`.
+4. ⭐ **Y una guarda que no se me había ocurrido hasta ver los permisos**:
+   `entregas`, `pagos` y `acciones_superadmin` son **de sólo añadir** para
+   `app_quiniela` —rastros de auditoría, y está bien que no se puedan borrar—.
+   El guion **comprueba que están vacías** para cada quiniela y se planta si no.
+   Dejar datos detrás sin decirlo es peor que no poder borrarlos.
+
+## RESULTADO
+
+```
+BORRADO BLANDO (reversible: estado vuelve a «activa»)
+   Tete ×3, CHOGUI    -> de otros, dueños que nunca entraron
+   costarica 34633b8d -> de Marco
+
+PURGA (irreversible, con copia)
+   190 filas de 5 quinielas ya borradas de Marco:
+   jornadas=6 jugadores=5 partidos=78 pronosticos=13
+   resultados_oficiales=6 resultados_oficiales_partidos=78
+   resultados=2 puntos_jornada=1 puntos_jornada_jugador=1
+
+CACHÉ
+   19 fixtures zombis borrados
+```
+
+**Verificación, con una conexión NUEVA después de confirmar** —no desde dentro
+de la transacción, que es leerse a sí mismo—:
+
+```
+ACTIVAS (2):
+  quiniela2026  15 jornadas · 254 partidos · 2.761 pronósticos · 154 puntos · 12 miembros
+  Diego          0 · 0 · 0                    <- preservada a propósito
+
+fixtures        287 filas | zombis que quedan: 0   ⭐
+quinielas       39 filas, 2 activas
+disco           13 MB (igual: 190 filas no mueven la aguja)
+```
+
+⭐ **`quiniela2026` intacta al dígito**, que era lo único que no podía salir mal.
+
+⚠️ **Y una cosa a propósito:** `costarica` (34633b8d) queda **marcada como
+borrada pero con su jornada y sus 6 partidos**. Marco pidió borrado blando para
+ella, no purga, y eso es lo que se hizo. Purgarla es un paso aparte si lo quiere.
+
+**Archivos modificados:** ninguno del proyecto. Esto fue un cambio de **datos de
+producción**, no de código.
+
+⚠️ La copia de seguridad **vive en el directorio temporal de la sesión**, así que
+desaparece con ella. Si alguna vez hiciera falta recuperar algo de esas cinco
+quinielas, hay que decirlo antes de cerrar.
+
+**Hallazgos nuevos:**
+
+1. ⛔⛔ **Propuse borrar datos de tres personas creyendo que eran pruebas mías.**
+   La propuesta salió de un censo que leí mal, y la autorización de Marco se
+   apoyaba en mi descripción, no en los datos. ⭐ **Una autorización vale lo que
+   vale la descripción sobre la que se dio**: al descubrir que la descripción era
+   falsa, lo correcto era volver a preguntar, no ejecutar el «sí».
+2. ⛔ **Un cero de una consulta mía no es un hecho sobre el mundo.** «No hay
+   claves ajenas» venía de un JOIN mal hecho contra `information_schema`, y con
+   eso le describí a Marco un riesgo —huérfanos— que no existía, y le oculté el
+   que sí —una cascada que borra más de lo que el `rowCount` dice—. Para el
+   esquema, `pg_constraint`; `information_schema` es cómodo y miente fácil.
+3. ⛔ **Descarté la hipótesis correcta con una comprobación que no la tocaba.**
+   Pensé «hay una dependencia entre tablas», miré las políticas de RLS, vi que no
+   dependían entre sí, y dije «hipótesis falsa». Las políticas eran el sitio
+   equivocado donde buscar la dependencia. ⭐ **Descartar una hipótesis exige
+   mirar donde viviría, no donde es cómodo mirar.**
+4. ⭐ **El ensayo que informa de más que su propio efecto.** Lo que destapó la
+   cascada fue que el ensayo dijera 11 y el respaldo 190. Sin el respaldo hecho
+   antes, el 11 habría pasado por bueno y habría informado a Marco de una
+   limpieza a medias que en realidad fue completa.
+5. ⭐ **Los permisos del rol son documentación.** Que `app_quiniela` no pueda
+   borrar de `entregas`, `pagos` ni `acciones_superadmin` dice qué considera
+   este sistema irrenunciable: el rastro de dinero y el de administración. Lo
+   descubrí chocando con ello, y es una decisión de diseño que merecía estar
+   escrita.
+6. ⚠️ **Cinco cuentas verificadas crearon una quiniela y no volvieron.** De tres
+   usuarios distintos, con 0 jornadas y 0 pronósticos cada una. No es un fallo
+   técnico, es un dato de producto: **la gente se registra, crea su quiniela y
+   se va.**
+7. ⛔ **ESCRIBÍ TRES CORREOS DE USUARIOS EN LA BITÁCORA, Y EL REPOSITORIO ES
+   PÚBLICO.** El commit se bloqueó por fuga de datos personales — no lo vi yo.
+   ⭐ La bitácora se lee como un cuaderno privado y **no lo es**: va a GitHub
+   con cada entrada. Un dato personal que se puede recuperar con una consulta
+   **no tiene por qué quedar escrito en un archivo versionado**; y aquí los
+   correos no aportaban nada sobre el nombre de la quiniela.
+
+**Pendiente / siguiente paso:**
+
+- 📌 **DECISIÓN DE MARCO: ¿purgar también `costarica` (34633b8d)?** Quedó marcada
+  como borrada, con 1 jornada y 6 partidos. Es la única de las suyas que conserva
+  datos.
+- ⚠️ **Y la de producto, que vale más que la limpieza:** cinco personas se
+  registraron, crearon una quiniela y no volvieron a entrar. Si eso se repite con
+  quien llegue nuevo, el problema no está en la base.
+- 📌 Sigue en pie: **la cifra de CU-hrs de diciembre** en la página de uso de
+  Neon, para decidir el plan gratuito.
 - El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
 - §Deuda: la marca de «hora tocada a mano».
 - Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo

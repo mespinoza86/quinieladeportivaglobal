@@ -181,7 +181,21 @@ const PREGUNTAS = [
    *    sin tocar nada.
    */
   ['¿Se dice cuantas quinielas tienen datos de verdad?', 'quiniela2026', 'viva'],
-  ['¿Se dice donde mirar si la aplicacion va lenta?', 'recorridos de tabla completos', 'viva']
+  ['¿Se dice donde mirar si la aplicacion va lenta?', 'recorridos de tabla completos', 'viva'],
+  /*
+   * ⛔ Lo de la entrada 134, y son las dos trampas que casi hacen dano de
+   * verdad en produccion:
+   *
+   *  · el borrado es BLANDO, asi que una consulta que no filtre por
+   *    `eliminada_en` cuenta como vivas las borradas -de ahi casi sale el
+   *    borrado de quinielas de otras personas-;
+   *  · y hay 42 claves ajenas en CASCADE, asi que el `rowCount` de un DELETE
+   *    no dice lo que la base acaba de borrar por su cuenta.
+   *
+   * Las dos van atadas a la parte viva: describen como ES la base hoy.
+   */
+  ['¿Se avisa de que el borrado es blando?', 'eliminada_en', 'viva'],
+  ['¿Se avisa de las claves ajenas en cascada?', 'CASCADE', 'viva']
 ];
 
 /*
