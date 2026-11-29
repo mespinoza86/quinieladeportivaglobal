@@ -170,7 +170,18 @@ const PREGUNTAS = [
    * importa. Eso vale igual diga /healthz, /readyz o cualquier otra, y el
    * invariante de verdad lo vigila un centinela de test/architecture.test.js.
    */
-  ['¿Se explica lo de la sonda de salud?', 'sonda de salud', 'viva']
+  ['¿Se explica lo de la sonda de salud?', 'sonda de salud', 'viva'],
+  /*
+   * Lo de la entrada 133. Dos cosas que quien llegue manana NO puede deducir
+   * leyendo el codigo:
+   *
+   *  · que la aplicacion en uso real es UNA quiniela de las 39 creadas -sin eso
+   *    se dimensiona cualquier decision como si hubiera treinta y nueve-;
+   *  · y donde mirar cuando vaya lenta, que esta medido y anotado a proposito
+   *    sin tocar nada.
+   */
+  ['¿Se dice cuantas quinielas tienen datos de verdad?', 'quiniela2026', 'viva'],
+  ['¿Se dice donde mirar si la aplicacion va lenta?', 'recorridos de tabla completos', 'viva']
 ];
 
 /*

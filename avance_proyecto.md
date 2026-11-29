@@ -89,7 +89,9 @@ entradas de bitácora (040 a 052).
 | Producción | ⚠️ **Hay que jalar desde Render.** En GitHub está todo; producción se queda donde se jaló la última vez — mira la fila de Producción del PUNTO DE PARTIDA, que es la que se mantiene al día. En uso, con cuentas y quinielas de verdad |
 | Tráfico a Neon | ✅ **~0,6 GB/mes** de 500, medido. Era 20,4 GB a principios de septiembre. ⚠️ **No es lo que se cobra** |
 | Cómputo en Neon | **Lo que de verdad factura**, y era el 100% del recibo: ~197 CU-hrs/mes a $0,106 → ~$21/mes, casi todo encendido sin nada que hacer. ✅ **Arreglado**: la **tregua** (129) más la sonda de salud en `/healthz` (131). Confirmado el 28 de noviembre: el cómputo **se duerme** y despierta en el minuto calculado (132). ⚠️ Cuánto se ahorró sólo lo dice la página de uso de Neon, y hay que mirar **diciembre** |
-| Disco en Neon | **10 MB** de 500. No es un límite que preocupe |
+| Disco en Neon | **13 MB**, medido el 28 de noviembre de 2026 (de 500 GB en Launch, de 0,5 GB en Free). No es un límite que preocupe. ⭐ Y la base **cabe en memoria**: 99,73% de aciertos de caché, cero archivos temporales, cero deadlocks (133) |
+| Datos reales | ⚠️ **39 quinielas creadas, 32 completamente VACÍAS, y toda la actividad real en UNA**: `quiniela2026`, con 15 jornadas, 254 partidos, 2.761 pronósticos y 12 miembros. Lo demás son pruebas (133). Útil para dimensionar: lo que se diseñe «para muchas quinielas» todavía no tiene datos que lo respalden |
+| ⚠️ Lo que dolerá al crecer | **Los recorridos de tabla completos**, anotados sin tocar nada: `partidos` lleva 1,6 M de recorridos enteros y 293 M de filas leídas así. ⭐ **Hoy es gratis** —son 338 filas, y PostgreSQL elige bien— pero es el primer sitio donde mirar el día que la aplicación vaya lenta, en vez de buscar a ciegas (133) |
 
 **Lo que ya está probado y funciona**, y no hay que volver a discutirlo:
 
@@ -628,7 +630,7 @@ documento.
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -21891,6 +21893,15 @@ de dos quinielas que Marco borró (`LigaMx` y `Prueba1`). `fixtures` no lleva RL
 y no cuelga de la quiniela, así que **borrar la quiniela no se los llevó**.
 Seguían pidiendo a gritos una consulta que ya no le importaba a nadie.
 
+> ⛔ **ESTE PÁRRAFO ESTÁ MAL, y se comprobó el 28 de noviembre de 2026.**
+> `LigaMx` y `Prueba1` **no estaban borradas**: siguen ahí, con sus jornadas y
+> sus partidos, y los 19 fixtures están **todos referenciados** por partidos
+> suyos —15 de `LigaMx` y 4 de `Prueba1`—. No eran huérfanos de una quiniela
+> borrada: son partidos de septiembre de **dos quinielas de prueba que nadie
+> volvió a abrir**. ⭐ El arreglo (`GRACIA_VENCIDA_MS`) vale igual; lo que
+> estaba mal era el **por qué**, y escribí la causa sin comprobarla. El censo
+> completo, en la **entrada 133**.
+
 ⭐ Se arregla sin borrar nada: **`GRACIA_VENCIDA_MS = 12 horas`**. Una consulta
 vencida hace más de medio día no es trabajo atrasado, es basura, y no cuenta
 para el horizonte. Borrar filas de producción para que un cálculo salga era el
@@ -22699,6 +22710,194 @@ repositorio y CI:
 - Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
   del borrador. ⭐ El punto ciego de `axios` **ya no está en esta lista**: se
   cubrió en la 130.
+
+---
+
+### 📌 Entrada 133 — 28 de noviembre de 2026 — Censo de la base: 39 quinielas, 7 con datos, y una causa que escribí sin comprobar
+
+**Objetivo:** Marco: *«cómo estamos entonces ahora? basado en los últimos datos,
+cómo se ve lo de la base de datos ahora?»*. Foto completa, sólo lectura, en una
+conexión para no despertar el cómputo más de lo necesario.
+
+## LA BASE, EN NÚMEROS
+
+```
+PostgreSQL 18.7 · 13 MB en total
+   de 0,5 GB en Neon Free · de 500 GB en Launch
+```
+
+⭐ **El disco no es un problema y no va a serlo.** Las tablas más grandes:
+
+| Tabla | Tamaño | Filas |
+|---|---|---|
+| `fixtures` | 1792 kB | 306 |
+| `pronosticos` | 704 kB | 2.774 |
+| `partidos` | 240 kB | 338 |
+| `resultados_oficiales_partidos` | 192 kB | 338 |
+
+⚠️ `fixtures` pesa **seis veces más por fila** que las demás porque guarda el
+`evento` crudo del proveedor en `jsonb`. Es a propósito: es la caché.
+
+## SALUD: nada que arreglar
+
+```
+deadlocks            0    ✔
+conflictos           0    ✔
+archivos temporales  0    ✔   ninguna consulta se salió de memoria
+caché de bloques     99,73% de aciertos
+autovacuum           ninguna tabla con filas muertas acumuladas
+sesiones             40 vivas, 0 caducadas sin podar  ✔
+```
+
+⭐ El 99,73% de aciertos y los cero archivos temporales dicen lo mismo: **la base
+entera cabe en memoria**. A este tamaño, nada de lo que haga la aplicación le
+cuesta a PostgreSQL ningún esfuerzo.
+
+## ⚠️ LO ÚNICO QUE MIRAR DE CARA AL FUTURO: LOS RECORRIDOS COMPLETOS
+
+| Tabla | Recorridos enteros | Filas leídas así | Por índice |
+|---|---|---|---|
+| `partidos` | 1.629.467 | 293.085.325 | 2.290.298 |
+| `quinielas` | 432.746 | 13.201.045 | 36.780 |
+| `pronosticos` | 34.933 | 34.457.820 | 2.809.889 |
+
+⭐ **Hoy esto es gratis y por eso no es un fallo**: recorrer 338 filas de
+`partidos` cuesta menos que decidir usar un índice, y PostgreSQL elige bien.
+Son ~180 filas por recorrido.
+
+⛔ **Pero es exactamente lo que dejará de ser gratis al crecer**, y crecer es el
+objetivo declarado del proyecto («muchas quinielas, muchos usuarios
+concurrentes»). Con 100 veces estos datos, 1,6 millones de recorridos de
+`partidos` son 29.000 millones de filas leídas. ⚠️ **No hay que tocar nada
+ahora** —optimizar lo que no duele es cómo se rompen las cosas que funcionan—
+pero esta tabla es dónde mirar el día que la aplicación vaya lenta, en vez de
+empezar a buscar a ciegas.
+
+## LAS QUINIELAS: 39 CREADAS, 7 CON ALGO, 1 DE VERDAD
+
+| Nombre | Jornadas | Partidos | Pronósticos | Miembros | Creada |
+|---|---|---|---|---|---|
+| ⭐ **quiniela2026** | **15** | **254** | **2.761** | **12** | 23-ago |
+| Mexico | 1 | 26 | 10 | 1 | 3-oct |
+| Prueba1 | 1 | 4 | 3 | 1 | 21-sep |
+| LigaMx | 2 | 17 | 0 | 1 | 15-sep |
+| Mexico | 1 | 26 | 0 | 1 | 3-oct |
+| costarica | 1 | 5 | 0 | 1 | 15-sep |
+| costarica | 1 | 6 | 0 | 1 | 11-oct |
+
+**Y 32 quinielas completamente vacías**: sin jornadas, sin partidos, sin
+pronósticos.
+
+⭐ **La aplicación en uso real es una sola quiniela**: `quiniela2026`, con 12
+miembros y 2.761 pronósticos. Todo lo demás son pruebas. ⚠️ Y hay **dos pares
+con el mismo nombre** —`Mexico` ×2 y `costarica` ×2—, creados el mismo día en el
+caso de `Mexico`.
+
+## ⛔ Y LA CORRECCIÓN: ESCRIBÍ LA CAUSA DE LOS ZOMBIS SIN COMPROBARLA
+
+La entrada 129 dice que los 19 fixtures con la consulta vencida eran **«de dos
+quinielas que Marco borró (`LigaMx` y `Prueba1`)»**.
+
+**Las dos siguen existiendo**, con sus jornadas y sus partidos. Y los 19
+fixtures están **todos referenciados**:
+
+```
+usados por algún partido de alguna quiniela : 19
+huérfanos (basura de la caché)              :  0
+   15 -> LigaMx     (Liga MX y liga de Bielorrusia, 18-20 de septiembre)
+    4 -> Prueba1    (Alemania y Crimea, 25-27 de septiembre)
+```
+
+⭐ No eran huérfanos de una quiniela borrada: **son partidos de septiembre de dos
+quinielas de prueba que nadie volvió a abrir.** Siguen pidiendo consulta porque
+su estado quedó en `PROGRAMADO` para siempre: el partido se jugó hace dos meses
+y la caché nunca se enteró.
+
+⚠️ **El arreglo de la 129 (`GRACIA_VENCIDA_MS`) vale exactamente igual.** Lo que
+estaba mal era el **porqué**, y lo escribí con la seguridad de un dato
+comprobado sin comprobarlo. La 129 queda anotada.
+
+## ⛔ Y DOS SONDAS MÍAS QUE SE EQUIVOCARON, OTRA VEZ POR RLS
+
+**1 ·** La primera cuenta dio **0 pronósticos en las 39 quinielas**, con la tabla
+teniendo 2.774 filas. Conté `pronosticos` **después del `ROLLBACK`**, o sea sin
+contexto de quiniela, y RLS devolvió cero en silencio. ⚠️ **Quinta vez** que este
+fallo aparece en esta bitácora.
+
+⭐ Lo que lo salvó fue mirar el conteo del catálogo —2.742 filas estimadas— y
+**no cuadrar con el cero**. Dos medidas que se contradicen valen más que una que
+parece razonable.
+
+**2 ·** Dos consultas fallaron por inventarme nombres: `miembros` (es
+`membresias`) y `partidos.fixture_clave` (es `api_fixture_id`). Esas al menos
+**fallaron en voz alta**; el cero de RLS no.
+
+⭐ **Las tablas con RLS son catorce**, y conviene tener la lista a mano:
+`entregas`, `equipos`, `jornadas`, `jugadores`, `pagos`, `partidos`,
+`pronosticos`, `puntos_jornada`, `puntos_jornada_jugador`, `respuestas_trivia`,
+`resultados`, `resultados_oficiales`, `resultados_oficiales_partidos`, `trivias`.
+Sin RLS: `fixtures`, `job_locks`, `quinielas`, `membresias`, `usuarios`,
+`sesiones`, `auth_tokens`, `suscripciones_push`, `acciones_superadmin`.
+
+**Archivos modificados:**
+
+| Archivo | Cambio |
+|---|---|
+| `avance_proyecto.md` | Esta entrada, y la **nota de corrección en la 129** |
+
+⭐ Del código, nada. Esto es un censo.
+
+**Verificación:**
+
+```
+todo contra PRODUCCIÓN, 28-nov 22:30 CR, SOLO LECTURA
+(cada transacción por quiniela cerrada con ROLLBACK)
+
+cómputo        arranque 28-nov 11:52, 10 h 37 min encendido   (se duerme ✔)
+disco          13 MB
+fixtures       306 filas, 267 terminados, 39 vivos, 80 nuevos en 30 días
+zombis         19, los mismos que el 14-nov: NO crecen ✔
+salud          0 deadlocks, 0 conflictos, 0 temp files, 99,73% caché
+quinielas      39 creadas / 7 con datos / 32 vacías
+pronósticos    2.774 (2.761 de quiniela2026)
+```
+
+**Hallazgos nuevos:**
+
+1. ⛔ **Escribí una causa como si fuera un dato comprobado.** «De dos quinielas
+   que Marco borró» no salió de mirar: salió de que encajaba. Las dos quinielas
+   estaban ahí todo el tiempo, a una consulta de distancia. ⭐ **Una explicación
+   que encaja no es una explicación comprobada**, y en la bitácora las dos se
+   leen igual de seguras.
+2. ⛔ **RLS, quinta vez.** Conté una tabla protegida fuera de su transacción y me
+   devolvió cero. ⭐ La regla práctica que faltaba: **la lista de las catorce
+   tablas con RLS, escrita**, para dejar de descubrirlo cada vez.
+3. ⭐ **Dos medidas que se contradicen valen más que una razonable.** El cero de
+   pronósticos no cantaba por sí solo; cantaba **contra** las 2.742 filas del
+   catálogo. Cuando algo se puede medir por dos caminos, merece la pena.
+4. ⚠️ **Lo que hoy es gratis es lo que mañana duele.** 1,6 millones de recorridos
+   completos de `partidos` no cuestan nada con 338 filas, y son el primer sitio
+   donde mirar cuando el proyecto crezca. **Anotarlo sin tocarlo** es la
+   respuesta correcta hoy.
+5. ⭐ **La aplicación en uso es UNA quiniela.** 39 creadas, 32 vacías, y toda la
+   actividad real en `quiniela2026`. Útil para dimensionar cualquier decisión:
+   lo que se diseñe «para muchas quinielas» todavía no tiene datos que lo
+   respalden.
+
+**Pendiente / siguiente paso:**
+
+- 📌 **DECISIÓN DE MARCO: limpiar las quinielas de prueba.** 32 vacías, más
+  `LigaMx`, `Prueba1`, dos `Mexico` y dos `costarica` con datos de prueba.
+  Borrarlas quitaría de paso los 19 fixtures zombis de raíz. ⚠️ **No lo hago sin
+  que lo pidas**: son datos de producción y alguna puede estar ahí por algo.
+- 📌 Sigue en pie: **la cifra de CU-hrs de diciembre** en la página de uso de
+  Neon, para decidir el plan gratuito.
+- ⚠️ Menor: **58 `auth_tokens`, los 58 caducados**, sin nadie que los pode. Son
+  120 kB, así que no corre prisa; pero crecen y nada los limpia.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
 
 ---
 
