@@ -152,12 +152,25 @@ const PREGUNTAS = [
   ['¿Se dice cómo mirar el estado del CI?', 'estado-ci.js', 'viva'],
   ['¿Se avisa de que el CI se pone rojo solo?', 'auditoría de dependencias', 'viva'],
   /*
-   * ⛔ Lo de la entrada 131, y es lo que de verdad falta por hacer: la tregua no
-   * ahorra nada mientras la sonda de salud de Render pida `/readyz`. Es un
-   * cambio que NO esta en el codigo -hay que darle a un boton en el panel-, asi
-   * que si no esta escrito en la cabecera, nadie se enterara de que falta.
+   * Lo de las entradas 131 y 132: la sonda de salud de Render no puede consultar
+   * la base, o la tregua no ahorra nada.
+   *
+   * ⛔⛔ Y ESTA PREGUNTA YA ESTUVO MAL UNA VEZ, EL 28 DE NOVIEMBRE DE 2026.
+   *
+   * Nacio buscando «Health Check Path» porque entonces era lo que FALTABA hacer.
+   * Marco lo hizo, la frase se borro de la cabecera -ya no era verdad- y el
+   * guion se puso rojo por un cambio CORRECTO.
+   *
+   * ⚠️ Es palabra por palabra el fallo que el comentario de «¿Se dice como se
+   * comprobo produccion?» avisa mas arriba, escrito el 8 de octubre. Lo volvi a
+   * cometer siete semanas despues, en este mismo archivo, con el aviso delante.
+   *
+   * ⭐ Asi que lo que se exige no es un pendiente ni una ruta concreta -las dos
+   * cosas caducan- sino que el TEMA siga explicado: por que la sonda de salud
+   * importa. Eso vale igual diga /healthz, /readyz o cualquier otra, y el
+   * invariante de verdad lo vigila un centinela de test/architecture.test.js.
    */
-  ['¿Se dice que falta cambiar la sonda de Render?', 'Health Check Path', 'viva']
+  ['¿Se explica lo de la sonda de salud?', 'sonda de salud', 'viva']
 ];
 
 /*

@@ -12,7 +12,7 @@
 
 ---
 
-## 🔖 PUNTO DE PARTIDA — última actualización: 15 de noviembre de 2026
+## 🔖 PUNTO DE PARTIDA — última actualización: 28 de noviembre de 2026
 
 > **Lee esto primero al retomar.** Resume dónde quedó todo y qué hacer a
 > continuación. El detalle de cada paso está en la bitácora (§19).
@@ -88,7 +88,7 @@ entradas de bitácora (040 a 052).
 | Base en Neon | ✅ **Las 16 migraciones corridas.** La 016 el 10 de octubre de 2026; desde entonces el esquema no se ha tocado |
 | Producción | ⚠️ **Hay que jalar desde Render.** En GitHub está todo; producción se queda donde se jaló la última vez — mira la fila de Producción del PUNTO DE PARTIDA, que es la que se mantiene al día. En uso, con cuentas y quinielas de verdad |
 | Tráfico a Neon | ✅ **~0,6 GB/mes** de 500, medido. Era 20,4 GB a principios de septiembre. ⚠️ **No es lo que se cobra** |
-| ⛔ Cómputo en Neon | **Lo que de verdad factura**: ~197 CU-hrs/mes a $0,106 → **~$21/mes**, casi todo encendido sin nada que hacer. La **tregua** (129) lo baja a una estimación honesta de **35–50 CU-hrs**. ⚠️ **Sólo cuenta cuando Render jale** |
+| Cómputo en Neon | **Lo que de verdad factura**, y era el 100% del recibo: ~197 CU-hrs/mes a $0,106 → ~$21/mes, casi todo encendido sin nada que hacer. ✅ **Arreglado**: la **tregua** (129) más la sonda de salud en `/healthz` (131). Confirmado el 28 de noviembre: el cómputo **se duerme** y despierta en el minuto calculado (132). ⚠️ Cuánto se ahorró sólo lo dice la página de uso de Neon, y hay que mirar **diciembre** |
 | Disco en Neon | **10 MB** de 500. No es un límite que preocupe |
 
 **Lo que ya está probado y funciona**, y no hay que volver a discutirlo:
@@ -613,7 +613,7 @@ documento.
 **Lo primero, siempre:** `git branch --show-current` (debe decir `main`),
 `git log --oneline -3`, `git status` y `npm test`.
 
-#### 📍 Dónde quedó todo el 15 de noviembre de 2026
+#### 📍 Dónde quedó todo el 28 de noviembre de 2026
 
 | | |
 |---|---|
@@ -626,8 +626,9 @@ documento.
 | Pruebas | **710** rápidas + **232** de navegador, en verde y **cero flaky** |
 | ⛔ Estado del CI | **Compruébalo con `node scripts/estado-ci.js`**, no con la memoria. ⚠️ Estuvo **cinco corridas en rojo, del 10 de octubre al 14 de noviembre**, y no lo rompió ningún cambio: la **auditoría de dependencias** se puso roja sola cuando se publicaron cuatro avisos contra un `package-lock.json` congelado. Arreglado con cinco saltos de parche (130), `npm audit --omit=dev` en **0 vulnerabilidades**. ⭐ Y el correo de GitHub nombra el *workflow* —que se llama «Pruebas»—, **no el paso**: las pruebas estaban verdes en las cinco |
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
-| ⛔ Cómputo en Neon | **La tregua funciona y la factura NO ha bajado todavía.** Medido el 15 de noviembre, con la 129 ya puesta: escrituras **34/min → 0/min** ⭐, transacciones **58/min → ~4,7/min**… y el cómputo **21 días encendido sin UNA suspensión**. ⛔ El culpable que quedaba: **la sonda de salud de Render apuntaba a `/readyz`, que hace `SELECT 1`**, y Render la pide cada ~13 s, así que Neon no veía nunca sus 5 minutos quietos. Arreglado en el repositorio (131) → `healthCheckPath: /healthz`. ⛔⛔ **PERO FALTA PONERLO EN EL PANEL: Settings → Health Check Path → `/healthz`.** Hasta entonces no se ahorra un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) |
+| ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
+| 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -22128,7 +22129,7 @@ siguiente** si se pasan las 100, y eso es la aplicación caída.
   Render la variable con `3600000` y listo: se sigue ahorrando el 95% —de 1440
   despertares a 24— y un error de cálculo se notaría en una hora en vez de en
   seis.
-- 📌 **DECISIÓN DE MARCO: ¿bajar al plan gratuito?** Con 35–50 CU-hrs cabe, pero
+- 📌 **DECISIÓN DE MARCO: ¿bajar al plan gratuito?** (⚠️ con la cifra de DICIEMBRE en la mano; ver 132) Con 35–50 CU-hrs cabe, pero
   pasarse de 100 **suspende el cómputo hasta el mes siguiente**. Lo prudente es
   quedarse en Launch un mes, mirar la cifra de verdad, y decidir con ella.
 - ⛔ **JALAR EN RENDER.** ⚠️ **La tregua sólo sirve si Render la tiene**: mientras
@@ -22531,6 +22532,173 @@ nombre haya cambiado.
 - 📌 Sigue en pie la decisión del plan gratuito, pero **ahora con más razón para
   esperar**: la cifra de noviembre no va a servir de referencia, porque media
   factura se gastó antes de este arreglo.
+
+---
+
+### 📌 Entrada 132 — 28 de noviembre de 2026 — El cómputo se duerme: la tregua confirmada con trece días de uso real
+
+**Objetivo:** cerrar la pregunta que quedó abierta el 15 de noviembre. Marco había
+cambiado la sonda de salud de Render a `/healthz` y preguntó: *«listo, ya subí los
+cambios, revisa si todo se ve bien»*. Ese día no se pudo contestar.
+
+## ⛔ POR QUÉ NO SE PUDO CONTESTAR EL DÍA 15
+
+Se dejó corriendo una prueba de ocho minutos: apuntar la hora de arranque del
+cómputo, **no tocar la base**, y volver a mirarla. Terminó así:
+
+```
+fallo: getaddrinfo ENOTFOUND ep-...-pooler.c-4.us-west-2.aws.neon.tech
+```
+
+⚠️ **Un fallo de DNS de la máquina, no un resultado.** «No pude mirar» no es «no
+se durmió», y confundir las dos cosas es el error que esta bitácora lleva
+anotado seis veces.
+
+⛔ **Y antes de eso me saboteé la medición yo mismo:** en medio de los ocho
+minutos de silencio pedí `/readyz` «para comprobar que seguía viva», y `/readyz`
+hace `SELECT 1`. O sea que reinicié el contador de inactividad de Neon justo
+mientras medía si Neon se quedaba inactivo. ⭐ Es abrir el horno para ver si
+subió el bizcocho — y lo hice **después** de haber escrito la entrada 131, que
+trata exactamente de eso.
+
+## ⭐⭐ Y LA RESPUESTA, TRECE DÍAS DESPUÉS, QUE ES MUCHO MEJOR QUE OCHO MINUTOS
+
+```
+hasta el 15-nov   arranque SIEMPRE el 2026-10-25T11:00:26.958Z
+                  21 días seguidos sin UNA suspensión
+
+28-nov 22:07 CR   arranque HOY a las 11:52 (17:52 UTC)
+                  10 h 15 min encendido
+```
+
+⭐ **La hora de arranque se movió.** Eso sólo puede pasar si el cómputo se
+suspendió y volvió a arrancar, y es lo que no había ocurrido ni una vez desde el
+25 de octubre. **La tregua ahorra de verdad.**
+
+## ⭐ LA CONFIRMACIÓN FINA: DESPERTÓ CUANDO LE TOCABA
+
+No hizo falta creérselo. Las horas encajan solas:
+
+| | |
+|---|---|
+| el cómputo despertó hoy | **11:52** |
+| primer partido de hoy | **14:00** |
+| margen previo de la tregua | 14:00 − 2 h 05 = **11:55** |
+
+⭐ **Tres minutos de diferencia.** El cómputo despertó justo cuando el aviso
+previo de jornada tenía que empezar a trabajar. No es que «se durmió algún
+rato»: se durmió y despertó **en el momento calculado**.
+
+## Y EL RITMO DE AHORA TAMBIÉN ES EL CORRECTO
+
+```
+44,5 transacciones/min · 24 filas escritas en 120 s
+```
+
+⚠️ **Eso NO es una recaída.** A las 22:07 había un partido en juego desde las
+21:10, y durante un partido la tregua debe estar completamente despierta. La
+próxima consulta pendiente era a las 22:08, un minuto después de medir: el
+seguimiento del partido en vivo, minuto a minuto, como siempre.
+
+⚠️ **Hoy y mañana son días malos para ahorrar, y está bien así:** 8 partidos hoy
+(14:00, 19:00 ×5, 21:10) y **10 mañana**, de 06:00 a 21:00. Con esa agenda el
+cómputo está despierto casi todo el día porque **hace falta**. El ahorro vive en
+las madrugadas y en las semanas sin jornada.
+
+## ⛔ LO QUE SIGUE SIN SABERSE, Y ES EL OBJETIVO
+
+**Cuánto bajó la factura.** Nada de lo de arriba lo dice: desde aquí se ve que el
+cómputo se duerme, no cuántos CU-hrs lleva el mes.
+
+⭐ Y es justo el error de la entrada 131 otra vez, con otra cara: **la pieza
+medida no es el objetivo.** Lo único que lo contesta es la página de uso de Neon,
+y sólo Marco la ve.
+
+⚠️ **Además la cifra de noviembre no va a servir de referencia**, porque el mes
+se gastó en tres regímenes distintos: sin tregua hasta el 14, con tregua pero con
+la sonda despertando a Neon del 15 al 15, y bien a partir de ahí. **La primera
+cifra limpia será la de diciembre.**
+
+**Archivos modificados:**
+
+| Archivo | Cambio |
+|---|---|
+| `scripts/auditar-bitacora.js` | La pregunta frágil, reescrita: exige que el TEMA esté explicado, no que el pendiente siga pendiente |
+| `avance_proyecto.md` | Esta entrada y la cabecera: el cómputo se duerme, y qué falta por saber del coste |
+
+⭐ **Del código de la aplicación, nada.** Esta entrada es una verificación: lo que
+había que arreglar se arregló en la 129 y la 131.
+
+**Verificación:**
+
+```
+contra PRODUCCIÓN, 28-nov 22:07 CR:
+  pg_postmaster_start_time()   -> 28-nov 11:52   (era el 25-oct, congelado)
+  encendido                    -> 10 h 15 min    (eran 21 días)
+  despertar predicho           -> 11:55 (14:00 menos 2 h 05)
+  despertar real               -> 11:52          ⭐ 3 min de diferencia
+
+  ritmo con un partido en vivo -> 44,5 tx/min, 24 escrituras   (correcto)
+
+repositorio y CI:
+  git status                   -> limpio (salvo los dos volcados, a propósito)
+  git log origin/main..main    -> vacío, todo empujado
+  scripts/estado-ci.js         -> #112 en verde
+```
+
+**Hallazgos nuevos:**
+
+1. ⛔ **Me saboteé la medición pidiendo `/readyz` en medio del silencio.** Y lo
+   hice el mismo día que escribí la entrada que explica que `/readyz` toca la
+   base. ⭐ Saber una cosa no es tenerla presente al actuar: **al medir
+   inactividad, la lista de «qué no puedo tocar» hay que escribirla antes de
+   empezar**, no recordarla a mitad.
+2. ⚠️ **Un `ENOTFOUND` es «no pude mirar», no «no pasó».** Séptima vez que esta
+   distinción hace falta en esta bitácora.
+3. ⭐ **Esperar fue mejor que medir.** Los ocho minutos eran un experimento
+   frágil —cualquier petición de cualquiera lo estropeaba—; trece días de uso
+   real contestaron sin margen de duda y sin montar nada. ⚠️ Cuando lo que se
+   quiere saber es si algo **pasa a veces**, el reloj mide mejor que un ensayo.
+4. ⭐ **La predicción que cuadra vale más que el número que sale bien.** Que el
+   cómputo se durmiera demostraba poco por sí solo; que despertara a las 11:52
+   cuando el cálculo decía 11:55 demuestra que funciona **por el motivo que se
+   diseñó**, y no por otra causa.
+5. ⚠️ **Un número alto puede ser el correcto.** 44,5 transacciones/min habrían
+   parecido una recaída sin mirar que había un partido en juego. El contexto no
+   es un adorno de la medida: es parte de ella.
+6. ⛔⛔ **ESCRIBÍ UNA PREGUNTA DE AUDITORÍA QUE EXIGÍA QUE UN PENDIENTE SIGUIERA
+   PENDIENTE**, y al cerrar esta entrada se puso roja por un cambio CORRECTO: la
+   pregunta «¿se dice que falta cambiar la sonda de Render?» buscaba «Health
+   Check Path», Marco lo cambió, la frase se borró de la cabecera y 59 pasaron a
+   58. ⚠️ Es **palabra por palabra** el fallo que el propio
+   `scripts/auditar-bitacora.js` lleva avisando desde el 8 de octubre en el
+   comentario de «¿se dice cómo se comprobó producción?», que nació buscando
+   «Pendiente de jalar» y se rompió el día que se jaló. Lo repetí **siete semanas
+   después, en el mismo archivo, con el aviso a treinta líneas**.
+   ⭐ Lo que se exige ahora no es un pendiente ni una ruta concreta —las dos
+   caducan— sino que **el tema siga explicado**. El invariante de verdad —que la
+   ruta de salud no consulte la base— lo vigila un centinela, que es donde
+   tiene que estar.
+   ⭐ La forma general: **una comprobación no puede tener como condición de verde
+   que el trabajo siga sin hacerse.**
+   ⚠️ Y escribiendo este mismo párrafo, los backticks de la línea de arriba se los
+   comió bash y dejaron un hueco en el archivo: la trampa de §C, la cuarta vez
+   en esta tanda. **Texto con backticks o barras invertidas: herramienta de
+   edición, nunca la línea de comandos.** Que lo sepa no ha bastado ninguna de
+   las cuatro veces; lo que lo habría evitado es no usar el atajo.
+
+**Pendiente / siguiente paso:**
+
+- 📌 **MARCO: la página de uso de Neon.** Es lo único que dice cuánto se ahorró.
+  ⚠️ Mirar **la cifra de diciembre**, no la de noviembre: noviembre mezcla tres
+  regímenes y no sirve de referencia.
+- 📌 Con la cifra de diciembre en la mano, **la decisión del plan gratuito**
+  (100 CU-hrs). Hasta entonces, quedarse en Launch.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador. ⭐ El punto ciego de `axios` **ya no está en esta lista**: se
+  cubrió en la 130.
 
 ---
 
