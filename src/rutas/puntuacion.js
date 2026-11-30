@@ -376,6 +376,23 @@ module.exports = function rutasDePuntuacion(app, { requierePermiso, enQuiniela }
       return guardado;
     });
 
+    /*
+     * ⛔ EL MOTIVO IMPORTA: antes todo `ok: false` salía como «Jornada no
+     * encontrada», y con el guardia nuevo de `guardarManual` eso habría sido una
+     * mentira que manda a buscar el problema donde no está.
+     *
+     * ⭐ Y el mensaje dice QUÉ HACER. Un «no se pudo guardar» deja al
+     * administrador probando otra vez con la misma pantalla vieja, que es
+     * exactamente lo que no debe hacer.
+     */
+    if (r.motivo === 'no_coincide') {
+      return res.status(409).json({
+        error: `La jornada cambió mientras tenías esta pantalla abierta: ahora tiene `
+          + `${r.esperados} partido(s) y enviaste ${r.recibidos}. `
+          + 'Recarga la página y vuelve a cargar los resultados.'
+      });
+    }
+
     if (r.ok === false) return res.status(404).json({ error: 'Jornada no encontrada.' });
 
     invalidarCacheRanking(req.quiniela.id);

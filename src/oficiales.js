@@ -392,6 +392,59 @@ async function guardarManual(quinielaId, jornadaNombre, resultados, normalizar) 
     if (!jornadaId) return { ok: false, motivo: 'jornada_no_encontrada' };
 
     const partidos = await partidosDe(c, jornadaId);
+
+    /*
+     * ============================================================================
+     * ⛔ LA LISTA TIENE QUE SER DE ESTA JORNADA, TAL COMO ESTÁ AHORA
+     * ============================================================================
+     *
+     * Lo de abajo empareja lo que llega con los partidos **por posición**
+     * (`resultados[i]` → `partidos[i]`) y lo guarda por `partido_id`. Eso está
+     * bien mientras la pantalla y la base vean lo mismo. Cuando no, rompe de dos
+     * formas, las dos medidas el 29 de noviembre de 2026:
+     *
+     *   1. **Los marcadores se corren.** Si se borró un partido desde que se
+     *      cargó la pantalla, llegan 4 marcadores para 3 partidos: `E-F` se
+     *      queda con el 2-0 que era de `C-D`, y `G-H` con el 3-0 de `E-F`.
+     *      ⚠️ Y entran con `final`, o sea **fijados**, así que el proveedor ya no
+     *      los corrige: el fallo se protege a sí mismo.
+     *
+     *   2. **Se borra un marcador terminado.** Si otro administrador añadió un
+     *      partido y llega la lista corta, el que falta recibe marcador nulo y
+     *      se queda en `TC` sin marcador — que es exactamente el procedimiento
+     *      de **anular un partido**: cero puntos para todos, sin que nadie lo
+     *      pidiera y sin un error en ningún log.
+     *
+     * ⭐ Un contador de longitud ataja las dos: en la primera llegaban 4 para 3,
+     * en la segunda 4 para 5.
+     *
+     * ⭐ Y NO ES UNA IDEA NUEVA: `jornadas.fijarComodines` tiene este mismo
+     * guardia, con este mismo motivo, desde que se escribió — «si el número de
+     * partidos no coincide, lo que llega no es la misma jornada con otro comodín
+     * sino otra cosa, y aplicarla borraría partidos». Dos sitios reciben «la
+     * lista entera de la jornada» desde la misma clase de pantalla, y sólo uno
+     * lo comprobaba.
+     *
+     * ⚠️ SE MIRA LA CANTIDAD, NUNCA EL CONTENIDO. Una entrada vacía con
+     * `final: true` es legítima y significa «este partido no va a dar más»: es
+     * cómo se anula un partido que no se reanuda (Entrada 127). Exigir que toda
+     * entrada traiga marcador rompería ese procedimiento.
+     *
+     * ⛔ ESTO NO LO ARREGLA TODO, y conviene no creerse protegido: si entre la
+     * carga y el guardado se borra uno **y** se añade otro, la cantidad coincide
+     * y los marcadores se corren igual. Para eso haría falta emparejar por
+     * `partidoId`, que la pantalla todavía no manda.
+     */
+    const recibidos = Array.isArray(resultados) ? resultados.length : 0;
+    if (partidos.length !== recibidos) {
+      return {
+        ok: false,
+        motivo: 'no_coincide',
+        esperados: partidos.length,
+        recibidos
+      };
+    }
+
     const previos = await mapaDe(c, jornadaId);
     const resultadoOficialId = await asegurarContenedor(c, quinielaId, jornadaId);
 

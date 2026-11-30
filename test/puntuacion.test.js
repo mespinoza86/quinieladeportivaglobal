@@ -895,3 +895,100 @@ test('⛔ un partido anulado da cero a todos, y deja cerrar la jornada', async (
   assert.equal(anulado.bloqueadoFinal, true,
     'fijado: el proveedor ya no lo puede reescribir');
 });
+
+/* ========== La lista de oficiales tiene que ser de ESTA jornada ========== */
+
+/*
+ * `guardarManual` empareja por POSICIÓN y guarda por `partido_id`. Con la
+ * pantalla desfasada eso corrompe, y el 29 de noviembre de 2026 se midieron las
+ * dos formas. Estas pruebas fijan el guardia que las ataja.
+ *
+ * ⚠️ Lo que se comprueba es la CANTIDAD, nunca el contenido: una entrada vacía
+ * con `final: true` es legítima —es cómo se anula un partido que no se reanuda—
+ * y hay una prueba más arriba que depende de ello.
+ */
+
+test('⛔ llegan MÁS marcadores que partidos: se rechaza en vez de correrlos', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1', [
+    partido('A', 'B', { apiFixtureId: '1' }),
+    partido('C', 'D', { apiFixtureId: '2' }),
+    partido('E', 'F', { apiFixtureId: '3' })
+  ]);
+
+  /*
+   * Es el caso real: la pantalla se cargó con cuatro partidos, se borró uno, y
+   * el administrador guarda su lista vieja. Sin el guardia, «E-F» se quedaba
+   * con el marcador de «C-D» y encima fijado.
+   */
+  const r = await cargarOficiales(q.id, 'J1', [
+    { marcador1: 1, marcador2: 0, final: true },
+    { marcador1: 2, marcador2: 0, final: true },
+    { marcador1: 3, marcador2: 0, final: true },
+    { marcador1: 4, marcador2: 0, final: true }
+  ]);
+
+  assert.equal(r.ok, false);
+  assert.equal(r.motivo, 'no_coincide');
+  assert.equal(r.esperados, 3);
+  assert.equal(r.recibidos, 4);
+
+  /* Y NADA se escribió: los tres partidos siguen sin marcador. */
+  const doc = await oficiales.deJornada(q.id, 'J1');
+  assert.deepEqual(doc.partidos.map(p => p.marcador1), [null, null, null],
+    'un guardado rechazado no puede haber escrito a medias');
+});
+
+test('⛔ llegan MENOS marcadores que partidos: no se borra el que falta', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1', [
+    partido('A', 'B', { apiFixtureId: '1' }),
+    partido('C', 'D', { apiFixtureId: '2' })
+  ]);
+
+  /* Los dos terminados, con marcador. */
+  await cargarOficiales(q.id, 'J1', [
+    { marcador1: 1, marcador2: 0, final: true },
+    { marcador1: 9, marcador2: 0, final: true }
+  ]);
+
+  /*
+   * Ahora llega una lista de UNO, como la mandaría una pantalla que no sabe del
+   * segundo partido. Sin el guardia, el 9-0 se borraba y el partido quedaba en
+   * «TC sin marcador»: cero puntos para todos.
+   */
+  const r = await cargarOficiales(q.id, 'J1', [{ marcador1: 1, marcador2: 0 }]);
+
+  assert.equal(r.ok, false);
+  assert.equal(r.motivo, 'no_coincide');
+
+  const doc = await oficiales.deJornada(q.id, 'J1');
+  assert.deepEqual(doc.partidos.map(p => `${p.marcador1}-${p.marcador2}`), ['1-0', '9-0'],
+    '⛔ el 9-0 del segundo tiene que seguir ahí');
+});
+
+test('⭐ CONTROL: con la cantidad correcta se guarda, incluida la entrada vacía que anula', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1', [
+    partido('A', 'B', { apiFixtureId: '1' }),
+    partido('C', 'D', { apiFixtureId: '2' })
+  ]);
+
+  /*
+   * La segunda entrada va VACÍA con `final: true`: es el procedimiento de
+   * anular un partido que no se reanuda (Entrada 127). El guardia no puede
+   * confundir «sin marcador» con «no enviado».
+   */
+  const r = await cargarOficiales(q.id, 'J1', [
+    { marcador1: 2, marcador2: 1 },
+    { final: true }
+  ]);
+
+  assert.equal(r.ok, true);
+  assert.equal(r.partidos, 2);
+
+  const doc = await oficiales.deJornada(q.id, 'J1');
+  assert.equal(doc.partidos[0].marcador1, 2);
+  assert.equal(doc.partidos[1].marcador1, null, 'el anulado se queda sin marcador, a propósito');
+  assert.equal(doc.partidos[1].estado, 'TC', 'y terminado, para que la jornada pueda cerrar');
+});

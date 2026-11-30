@@ -24,7 +24,7 @@ git branch --show-current   # debe decir: main
 git status                  # debe estar limpio
 git log --oneline -8        # qué se hizo en la última sesión
 git log origin/main..main   # ⚠️ si sale algo, hay commits SIN EMPUJAR
-npm test                    # 710/710
+npm test                    # 713/713
 npm run test:e2e            # 232/232, ~16 min
 
 node scripts/auditar-bitacora.js   # ¿este archivo sigue respondiendo lo que hace falta?
@@ -78,7 +78,7 @@ entradas de bitácora (040 a 052).
 
 | Qué | Estado |
 |---|---|
-| Pruebas rápidas | **710**, ~2 min |
+| Pruebas rápidas | **713**, ~2 min |
 | Pruebas de navegador | **232**, ~16 min, contra el servidor de verdad |
 | Rutas | **115**, todas sobre PostgreSQL |
 | `server.js` | **Borrado.** Empezó con 5.270 líneas el 14 de agosto |
@@ -629,12 +629,12 @@ documento.
 | ⛔ Cómo NO comprobarlo (14 de noviembre de 2026) | **Marco:** *«¿por qué dices que los 4 partidos de vuelta siguen cerrados y con el marcador equivocado, si estoy revisando el marcador y está sin definir y la hora de cierre está bien?»*. Tenía razón: yo repetía **esta misma fila escrita el 10 de octubre** como si fuera de hoy. ⭐ Una fila que dice «comprobado el 10 de octubre» es **verdad como historia y mentira como presente**, y el mes de diferencia no se ve al leerla. Si la frase es «producción está en X», **se vuelve a mirar**, aunque la fila lo diga con fecha y con pruebas |
 | Producción (histórico) | ⚠️ Lo anterior a la 121. Todo lo anterior **sí está puesto: comprobado el 8 de octubre de 2026**, no afirmado — las tres marcas de los últimos commits de código estaban servidas (`panelSinJornadas`, la tarjeta de «Pronósticos» con su `hidden`, y `textoDeInvitacion` ×4, idéntico al local), con CONTROL en cero para una marca inventada y para la versión vieja de esa tarjeta. ⭐ **Cómo se comprueba otra vez:** buscar en lo que sirve Render una marca que sólo exista en la versión nueva —para la 121, `horaPartido` en `/js/jornadas.js`—, dos lecturas seguidas, y un CONTROL que tenga que dar cero. Nunca comparar tamaños (§C) |
 | Base de datos | ✅ Las **16** migraciones corridas. ⭐ La **016** (`016-fecha-del-proveedor.sql`) **ya está en Neon**: Marco la corrió el 10 de octubre y se comprobó con `information_schema` —las dos columnas de `partidos`, con sus tipos—. ⚠️ Se corren **A MANO** en el editor SQL de Neon con el rol dueño: no hay ejecutor automático, y olvidarlo ya costó cuatro pantallas caídas (124) |
-| Pruebas | **710** rápidas + **232** de navegador, en verde y **cero flaky** |
+| Pruebas | **713** rápidas + **232** de navegador, en verde y **cero flaky** |
 | ⛔ Estado del CI | **Compruébalo con `node scripts/estado-ci.js`**, no con la memoria. ⚠️ Estuvo **cinco corridas en rojo, del 10 de octubre al 14 de noviembre**, y no lo rompió ningún cambio: la **auditoría de dependencias** se puso roja sola cuando se publicaron cuatro avisos contra un `package-lock.json` congelado. Arreglado con cinco saltos de parche (130), `npm audit --omit=dev` en **0 vulnerabilidades**. ⭐ Y el correo de GitHub nombra el *workflow* —que se llama «Pruebas»—, **no el paso**: las pruebas estaban verdes en las cinco |
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -657,18 +657,22 @@ documento.
   terminados y borrando el del medio —o el primero—, **cada marcador sigue con su
   partido**, los de antes y los de después: la tabla guarda `partido_id`, no una
   posición. El del borrado se va con él por la cascada.
-- ⛔ **PERO «CARGAR RESULTADOS OFICIALES» ESCRIBE POR POSICIÓN** (137), y con la
-  pantalla desfasada **corrompe de dos formas, las dos medidas**:
-  **(a)** si se borró un partido desde que cargaste la pantalla, los marcadores
-  **se corren una posición** —`E-F` se queda el 2-0 de `C-D`— y entran con
-  `final`, o sea **fijados**; **(b)** si otro añadió un partido y tú guardas tu
-  lista más corta, el marcador de ese partido **se borra** y queda en «TC sin
-  marcador», que es cero puntos para todos.
-  ⚠️ **Mientras no se arregle: recargar la pantalla antes de cargar oficiales**,
-  sobre todo si otro administrador tocó la jornada.
-  📌 El arreglo propuesto es el contador de longitud que **ya existe en
-  `fijarComodines`** (`existentes.length !== partidos.length`), que ataja las
-  dos. Pendiente de decisión de Marco.
+- ✅ **«CARGAR RESULTADOS OFICIALES» YA NO SE PUEDE GUARDAR CON LA PANTALLA
+  VIEJA** (138). Escribe por posición, y con la pantalla desfasada corrompía de
+  dos formas medidas: **(a)** los marcadores **se corrían una posición** —`E-F`
+  se quedaba el 2-0 de `C-D`— y encima entraban con `final`, o sea **fijados**;
+  **(b)** una lista más corta **borraba** el marcador del partido que faltaba,
+  dejándolo en «TC sin marcador», que es cero puntos para todos.
+  ⭐ Ahora el servidor comprueba que la cantidad sea la de la jornada y, si no,
+  responde **409 diciendo qué hacer**: «la jornada cambió mientras tenías esta
+  pantalla abierta… recarga la página». Nada se escribe a medias.
+  ⚠️ **Se mira la cantidad, NUNCA el contenido**: una entrada vacía con `final`
+  es legítima — es cómo se anula un partido que no se reanuda (127) — y hay un
+  CONTROL que lo fija.
+  ⛔ **Lo que sigue abierto**: si entre la carga y el guardado se borra uno **y**
+  se añade otro, la cantidad coincide y los marcadores se corren igual. Cerrarlo
+  pide emparejar por `partidoId`, que el servidor ya manda pero la pantalla no
+  devuelve.
 
 - ⭐ **LA TREGUA: los relojes duermen cuando no hay nada que hacer** (129).
   `src/tregua.js` guarda **en memoria** hasta cuándo no hay trabajo, y los
@@ -980,7 +984,7 @@ correo que hay que encender.
 > estamos, qué se propone, y qué hace falta de él.
 
 **Dónde estamos: no hay nada a medias.** Todo lo construido está desplegado y
-funcionando, **las dieciseis migraciones corridas**, **710 + 232** pruebas en
+funcionando, **las dieciseis migraciones corridas**, **713 + 232** pruebas en
 verde, el árbol limpio y `main` al día con `origin`. **No hay ninguna tarea
 empezada sin terminar.**
 
@@ -1387,7 +1391,7 @@ Lo que sí conviene saber:
 
 ```bash
 npm start                  # arranca la aplicación. Exige DATABASE_URL
-npm test                   # las 710 pruebas rápidas, ~2 min
+npm test                   # las 713 pruebas rápidas, ~2 min
 npm run test:postgres      # 390 de los módulos ⚠️ NO incluye cobros.test.js
 npm run test:rutas         # solo las 212 del servidor
 npm run test:arquitectura  # solo los 70 centinelas
@@ -2085,7 +2089,7 @@ consulta está en «Lo siguiente».
 | `migrate-legacy.js` | 101 | Migrador de la base anterior. Simulación por defecto. **Lo único que aún habla con MongoDB** |
 | `generar-iconos.ps1` | 129 | Rehace los iconos de `public/iconos/` desde el dibujo. **No se corre en cada despliegue**: los PNG están commiteados. Es de Windows a propósito —usa `System.Drawing`— para no meter una dependencia con binarios nativos por algo que se hace una vez cada dos años (112) |
 
-### 2.5 `test/` — 710 pruebas rápidas y 232 de navegador
+### 2.5 `test/` — 713 pruebas rápidas y 232 de navegador
 
 `npm test` las corre todas en ~50 s, **sin red y sin tocar ninguna base real**:
 por debajo hay un PostgreSQL 18 compilado a WebAssembly (PGlite), así que es
@@ -23619,6 +23623,129 @@ experimento con el arnés en memoria, 11 escenarios, 11 en verde
 - ⚠️ **Mientras no esté**: no cargar resultados oficiales con la pantalla
   abierta de antes. **Recargar primero**, sobre todo si otro administrador ha
   tocado la jornada.
+- 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
+  **diciembre** en Neon.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
+
+---
+
+### 📌 Entrada 138 — 29 de noviembre de 2026 — El guardia de la lista de oficiales, puesto: la cantidad tiene que ser la de esta jornada
+
+**Objetivo:** aplicar el arreglo propuesto en la 137, después de que Marco pidiera
+el plan exacto por escrito —*«¿estás seguro que no hay riesgo? dime exactamente
+qué es lo que vas a hacer antes de que lo apliques»*— y lo aprobara.
+
+⭐ **Y lo primero fue retirar un «no hay riesgo» que yo había dado de más.** Dije
+«son tres líneas» como si fuera gratis. Sí había riesgo, y escribirlo antes de
+tocar nada cambió el arreglo: de ahí salió el mensaje de error que dice qué
+hacer, y la nota de que mirar la cantidad **no puede** convertirse en mirar el
+contenido.
+
+## EL CAMBIO, LAS DOS PIEZAS
+
+**1 · `src/oficiales.js`, en `guardarManual`:**
+
+```js
+const recibidos = Array.isArray(resultados) ? resultados.length : 0;
+if (partidos.length !== recibidos) {
+  return { ok: false, motivo: 'no_coincide', esperados: partidos.length, recibidos };
+}
+```
+
+⚠️ Va **antes** de `asegurarContenedor` y de cualquier escritura, así que un
+guardado rechazado no deja nada a medias. Hay una aserción que lo comprueba.
+
+**2 · `src/rutas/puntuacion.js`:** antes, todo `ok: false` salía como **404
+«Jornada no encontrada»** — con el motivo nuevo habría sido una mentira que
+manda a buscar el problema donde no está. Ahora:
+
+> **409** · «La jornada cambió mientras tenías esta pantalla abierta: ahora tiene
+> N partido(s) y enviaste M. **Recarga la página** y vuelve a cargar los
+> resultados.»
+
+⭐ El mensaje dice **qué hacer**. Un «no se pudo guardar» deja al administrador
+reintentando con la misma pantalla vieja, que es justo lo que no debe hacer.
+
+## ⛔ LO QUE SE MIRA ES LA CANTIDAD, NUNCA EL CONTENIDO
+
+Y no es un detalle de estilo: hay una prueba —anterior a esto— donde una entrada
+va **deliberadamente vacía** con `final: true`. Es el procedimiento de **anular
+un partido que no se reanuda** (Entrada 127): sin marcador y terminado, para que
+dé cero a todos por igual y la jornada pueda congelar.
+
+⚠️ Exigir que toda entrada traiga marcador habría roto ese procedimiento, que se
+usa una vez al año y es justo cuando nadie se acuerda de por qué existe. Hay un
+**CONTROL** que lo fija: con la cantidad correcta, la entrada vacía se guarda.
+
+## LOS TRES RIESGOS QUE SE ESCRIBIERON ANTES, Y EN QUÉ QUEDARON
+
+| Riesgo declarado antes de tocar | En qué quedó |
+|---|---|
+| **1.** Convierte una corrupción silenciosa en un error visible: un guardado que «funcionaba» ahora falla | ✔ **Asumido a propósito**, y por eso el mensaje dice qué hacer |
+| **2.** No puedo probar que ningún flujo mande otra cantidad; la suite es la comprobación | ✔ **713/713 en verde**: ninguna prueba dependía de listas descuadradas |
+| **3.** No lo arregla todo: si se borra uno **y** se añade otro, la cantidad coincide y los marcadores se corren igual | ⚠️ **Sigue abierto**, y queda escrito en el código. Para eso haría falta emparejar por `partidoId`, que la pantalla no manda |
+
+⭐ Escribir los riesgos antes y volver a ellos después es lo que convierte «creo
+que fue bien» en «esto quedó así».
+
+**Archivos modificados:**
+
+| Archivo | Cambio |
+|---|---|
+| `src/oficiales.js` | El guardia de cantidad, con el porqué y las dos roturas medidas |
+| `src/rutas/puntuacion.js` | El 409 con mensaje que dice qué hacer, en vez del 404 que mentía |
+| `test/puntuacion.test.js` | Las dos roturas fijadas, más el CONTROL de la entrada vacía |
+
+⭐ **Del navegador, nada.** El servidor no cambia lo que recibe, así que **no hay
+orden de despliegue que respetar**: aunque Render tarde, nada se descoordina.
+
+**Verificación:**
+
+```
+npm run check               -> válido
+npm test                    -> 713/713   (eran 710)
+CI=true npx playwright test -> 232/232, sin flaky (12,2 min)
+
+mutación, quitando el guardia:
+   «llegan MÁS marcadores que partidos»    -> ROJO
+   «llegan MENOS marcadores que partidos»  -> ROJO
+   CONTROL «con la cantidad correcta»      -> VERDE (tiene que seguirlo estando)
+   restaurado con cp                       -> guardia presente, mutación ausente
+```
+
+⭐ **El control importa tanto como las rojas**: si al quitar el guardia se
+hubiera puesto rojo también, querría decir que la prueba no distingue «rechaza lo
+malo» de «rechaza todo».
+
+**Hallazgos nuevos:**
+
+1. ⭐ **Escribir el plan antes mejoró el arreglo, no sólo la confianza.** Marco
+   pidió el detalle exacto por escrito, y al escribirlo aparecieron dos cosas que
+   no estaban en mi idea original: que el 404 existente iba a mentir, y que mirar
+   el contenido rompería el procedimiento de anular un partido.
+2. ⛔ **Yo había dicho «no hay riesgo» y no era verdad.** Un arreglo de tres
+   líneas que cambia un comportamiento tiene riesgo por definición: alguien
+   verá fallar algo que antes pasaba. ⭐ «Pequeño» describe el diff, no el
+   riesgo.
+3. ⭐ **La ausencia de contraejemplo no es una demostración, pero la suite sí es
+   una comprobación.** Antes de tocar dije que no podía probar que ningún flujo
+   mandara otra cantidad. 713/713 no lo prueba para siempre, pero sí dice que
+   hoy nada dependía de ello — y eso era exactamente la incógnita.
+4. ⚠️ **Un arreglo que tapa dos de tres agujeros tiene que decir cuál queda.**
+   El tercero —borrar uno y añadir otro— está escrito en el propio código, con
+   su nombre y con lo que haría falta para cerrarlo. Un guardia que parece
+   completo es peor que uno que confiesa su límite.
+
+**Pendiente / siguiente paso:**
+
+- 📌 **El caso 3, si llega a pasar:** emparejar por `partidoId` en vez de por
+  posición. La respuesta del servidor **ya lo manda** (`deJornada` incluye
+  `partidoId`); lo que falta es que la plantilla lo guarde en un `data-` y que el
+  envío lo devuelva. ⚠️ Eso sí toca el navegador y abre la cuestión del JS
+  cacheado, así que no se hace «por si acaso».
 - 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
   **diciembre** en Neon.
 - El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
