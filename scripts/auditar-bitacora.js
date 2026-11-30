@@ -195,7 +195,18 @@ const PREGUNTAS = [
    * Las dos van atadas a la parte viva: describen como ES la base hoy.
    */
   ['¿Se avisa de que el borrado es blando?', 'eliminada_en', 'viva'],
-  ['¿Se avisa de las claves ajenas en cascada?', 'CASCADE', 'viva']
+  ['¿Se avisa de las claves ajenas en cascada?', 'CASCADE', 'viva'],
+  /*
+   * Lo de la entrada 135: en que quedo la factura. Dos preguntas porque son dos
+   * cosas distintas, y la segunda es la que evita una decision mala:
+   *
+   *  · cuanto se estima que cuesta ahora;
+   *  · y que un dia de eliminatorias deja el computo despierto casi entero, asi
+   *    que el plan gratuito -100 CU-hrs, y pasarse SUSPENDE el computo- no es
+   *    una decision tan comoda como la media sugiere.
+   */
+  ['¿Se dice en cuanto quedo el coste de Neon?', 'CU-hrs/mes', 'viva'],
+  ['¿Se avisa de que un dia de eliminatorias cuesta?', 'eliminatorias', 'viva']
 ];
 
 /*
