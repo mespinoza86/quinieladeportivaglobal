@@ -634,7 +634,7 @@ documento.
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -23746,6 +23746,153 @@ malo» de «rechaza todo».
   `partidoId`); lo que falta es que la plantilla lo guarde en un `data-` y que el
   envío lo devuelva. ⚠️ Eso sí toca el navegador y abre la cuestión del JS
   cacheado, así que no se hace «por si acaso».
+- 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
+  **diciembre** en Neon.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
+
+---
+
+### 📌 Entrada 139 — 29 de noviembre de 2026 — Dos partidos que no se actualizan: es el proveedor, y se le preguntó para saberlo
+
+**Objetivo:** Marco, justo después de un commit mío: *«después del commit veo que
+los resultados de los partidos que se han jugado no se actualizan, ¿hay algún
+problema? por favor revisa si es que el API no los ha enviado o si es que hicimos
+algo malo»*.
+
+## ⭐ LO PRIMERO, PORQUE ES LO QUE DESCARTA LA SOSPECHA MÁS RAZONABLE
+
+El commit `6c57d0c` —el guardia de la lista de oficiales— **no estaba
+desplegado**. `/readyz` daba `tiempoActivoSegundos` **10065**, o sea 2,8 horas de
+encendido, y el commit tenía minutos de vida.
+
+⚠️ Y aunque lo hubiera estado, no podría causarlo: ese guardia sólo actúa en
+`guardarManual`, que **tiene un único llamador** y es la carga **manual**. El
+sincronizador del proveedor escribe por `escribir`, otro camino.
+
+⭐ Pero la pregunta de Marco era la correcta: un cambio mío, y acto seguido algo
+que no funciona. **Mirar primero si lo rompí yo es el orden bueno.**
+
+## EL SISTEMA SÍ ESTÁ ACTUALIZANDO
+
+De los partidos de hoy, ocho entraron solos desde el API a lo largo del día:
+
+```
+Everton vs Liverpool         1-1  TC  api  tocado 07:53
+Dep. A Coruña vs Barcelona   1-5  TC  api  tocado 11:25
+Arsenal vs Manchester City   2-2  TC  api  tocado 12:29
+Coritiba vs Flamengo RJ      2-2  TC  api  tocado 15:05
+Vélez vs Independiente       0-0  TC  api
+Instituto vs River Plate     0-1  TC  api
+Rosario Central vs Barracas  2-2  TC  api  tocado 16:42
+Corinthians vs Gremio        3-1  TC  api  tocado 17:35
+```
+
+Y la jornada en curso, en números:
+
+| Jornada15 | |
+|---|---|
+| partidos | **24** |
+| con marcador y terminados | **17** |
+| sin jugar todavía (1-dic y 2-dic) | **5** |
+| ⛔ **atascados** | **2** |
+
+## LOS DOS ATASCADOS, Y LA PRUEBA DE QUIÉN TIENE LA CULPA
+
+```
+19:07  Guadalajara Chivas vs Pachuca   ---  PROGRAMADO   consultado 21:42
+21:00  Cruz Azul vs Club León          ---  PROGRAMADO   consultado 21:42
+```
+
+A las 21:43, el de las 19:07 ya había terminado en la realidad y el de las 21:00
+iba por el minuto 43. **Y los estábamos consultando cada minuto** —`consultado
+21:42`, `proxima_consulta 21:43`, `fallos_consecutivos 0`—.
+
+⭐ **Así que se le preguntó al proveedor directamente**, que es lo único que
+distingue «el API no los manda» de «los manda y nosotros los perdemos»:
+
+```
+Guadalajara Chivas vs Pachuca   (fixture 868548)
+   match_status : ""            <- vacío
+   marcador     : "" - ""       <- vacío
+   equipos      : "Guadalajara Chivas" vs "Pachuca"   <- los conoce bien
+   match_date   : "2026-11-30"  match_time: "01:07"
+   41 campos
+```
+
+Conoce el partido, devuelve sus 41 campos, y **el estado y el marcador vienen
+vacíos**. Igual el de Cruz Azul.
+
+⚠️ **Y la fecha que devuelve es del día siguiente, en UTC** —01:07 del 30 en vez
+de 19:07 del 29— **aunque la llamada pide `timezone=America/Costa_Rica`**. Se
+comprobó que `porId` sí manda ese parámetro, así que no es un artefacto de la
+sonda: es el proveedor ignorándolo.
+
+⭐ **Es palabra por palabra el fenómeno de la entrada 123**, con otros equipos:
+*«durante unos 70 minutos su respuesta para ese partido decía que era al día
+siguiente y que no había empezado»*. Entonces se decidió **no aplicar nunca la
+fecha del proveedor sola** —habría reabierto los pronósticos de un partido en el
+minuto 71— y **decirlo en pantalla** en vez de dejar un hueco gris.
+
+## LO QUE LA APLICACIÓN YA ESTÁ HACIENDO BIEN
+
+1. **No se inventa un marcador.** Guarda lo que el proveedor dice, que es nada.
+2. **Sigue preguntando cada minuto**, con la ventana corta de partido en juego.
+3. **Lo dice en pantalla**: `esperandoProveedor` sale `true` para esos dos
+   —ya debió empezar según nuestra hora y el proveedor no lo da por iniciado—, así
+   que la tarjeta pone «el proveedor todavía no reporta este partido» en vez de un
+   hueco sin explicación (124).
+4. **No reabre nada** por la fecha nueva del proveedor: el pestillo (125) y la
+   decisión de la 123 lo impiden.
+
+## QUÉ PUEDE HACER MARCO
+
+- **Esperar.** En la 123 el proveedor se puso al día en ~70 minutos y el
+  sincronizador lo recogió **dentro del minuto siguiente**, sin tocar nada.
+- **O cargarlo a mano**, que es lo que ya hizo con los cinco partidos del 28 a
+  las 19:00 —aparecen con `origen: manual` y `FIJADO`—. ⚠️ Al fijarlos, el
+  proveedor ya no los reescribe, que es justamente lo que se quiere cuando se
+  corrige a mano.
+
+**Archivos modificados:** ninguno. Esto es un diagnóstico.
+
+**Verificación:**
+
+```
+Render            /readyz tiempoActivoSegundos 10065 (2,8 h) -> NO tiene 6c57d0c
+caché             8 partidos de hoy con TC y marcador, origen api
+oficiales         Jornada15: 24 partidos, 17 terminados, 5 sin jugar, 2 atascados
+los dos atascados consultados a las 21:42, fallos_consecutivos 0
+el proveedor      preguntado en directo: match_status "" y marcador "" - ""
+                  y la fecha en UTC del dia siguiente, con timezone pedido
+```
+
+**Hallazgos nuevos:**
+
+1. ⭐ **«Después de tu commit» merece que lo primero sea descartarse a uno
+   mismo.** No lo era —ni estaba desplegado— pero comprobarlo cuesta una
+   petición y ordena todo lo que viene después.
+2. ⭐ **La única forma de separar «el API no lo manda» de «lo perdemos nosotros»
+   es preguntarle al API.** La caché decía «vacío», y eso es compatible con las
+   dos historias. Dos llamadas de cuota lo zanjaron.
+3. ⚠️ **El proveedor ignora el `timezone` que se le pide**, al menos para estos
+   partidos: devuelve la fecha en UTC del día siguiente aunque se pida
+   `America/Costa_Rica`. ⭐ Es la razón de más para la decisión de la 123: **su
+   fecha no se aplica nunca sola.**
+4. ⭐ **Un fallo ya documentado se reconoce antes si la bitácora lo cuenta con
+   síntomas, no sólo con causas.** La 123 describía exactamente esto —estado
+   vacío, fecha del día siguiente, se arregla solo en ~70 min— y eso convirtió un
+   susto en una comprobación de diez minutos.
+5. ⚠️ **17 de 24 actualizados puede parecer «no se actualiza nada»** desde la
+   pantalla, si los dos que faltan son los que acabas de ver jugar. El número
+   global tranquiliza; lo que Marco mira es la tarjeta de su partido.
+
+**Pendiente / siguiente paso:**
+
+- ⏳ **Volver a mirar esos dos partidos**: si el proveedor sigue sin publicarlos
+  mañana, cargarlos a mano. Si aparecen, no hay que hacer nada.
 - 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
   **diciembre** en Neon.
 - El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
