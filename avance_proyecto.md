@@ -634,7 +634,7 @@ documento.
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -653,6 +653,22 @@ documento.
   desaparece; si lo borra, resucita como partido nuevo y sin pronósticos.
   **`quiniela2026` tiene tres personas que pueden editar jornadas**, así que no
   es teórico. La medida barata: **recargar la pantalla antes de editar**.
+- ⭐ **LOS MARCADORES OFICIALES AGUANTAN EL BORRADO** (137). Con cuatro partidos
+  terminados y borrando el del medio —o el primero—, **cada marcador sigue con su
+  partido**, los de antes y los de después: la tabla guarda `partido_id`, no una
+  posición. El del borrado se va con él por la cascada.
+- ⛔ **PERO «CARGAR RESULTADOS OFICIALES» ESCRIBE POR POSICIÓN** (137), y con la
+  pantalla desfasada **corrompe de dos formas, las dos medidas**:
+  **(a)** si se borró un partido desde que cargaste la pantalla, los marcadores
+  **se corren una posición** —`E-F` se queda el 2-0 de `C-D`— y entran con
+  `final`, o sea **fijados**; **(b)** si otro añadió un partido y tú guardas tu
+  lista más corta, el marcador de ese partido **se borra** y queda en «TC sin
+  marcador», que es cero puntos para todos.
+  ⚠️ **Mientras no se arregle: recargar la pantalla antes de cargar oficiales**,
+  sobre todo si otro administrador tocó la jornada.
+  📌 El arreglo propuesto es el contador de longitud que **ya existe en
+  `fijarComodines`** (`existentes.length !== partidos.length`), que ataja las
+  dos. Pendiente de decisión de Marco.
 
 - ⭐ **LA TREGUA: los relojes duermen cuando no hay nada que hacer** (129).
   `src/tregua.js` guarda **en memoria** hasta cuándo no hay trabajo, y los
@@ -23433,6 +23449,176 @@ contra PRODUCCIÓN (solo lectura):
   arriba, con su riesgo. Mi recomendación: **no todavía** — primero la medida
   barata (recargar antes de editar), y hacerlo sólo si el caso llega a pasar de
   verdad.
+- 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
+  **diciembre** en Neon.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
+
+---
+
+### 📌 Entrada 137 — 29 de noviembre de 2026 — Los marcadores oficiales al borrar un partido: bien. Pero la carga manual escribe POR POSICIÓN y puede corromperlos
+
+**Objetivo:** Marco: *«¿y los marcadores oficiales también no tienen problema?
+cuando borramos un partido de una jornada, tomando en cuenta que se eliminó un
+partido que ya había terminado y hay más marcadores de otros partidos ya
+terminados tanto antes como después?»*.
+
+## ⭐ LA RESPUESTA A LO PREGUNTADO: NO HAY PROBLEMA
+
+Cuatro partidos terminados con marcadores reconocibles, y se borra el del medio:
+
+```
+ANTES:   A=1-0/TC  C=2-0/TC  E=3-0/TC  G=4-0/TC
+DESPUÉS: A=1-0/TC            E=3-0/TC  G=4-0/TC
+```
+
+Y el caso que más desplaza, borrar **el primero**:
+
+```
+DESPUÉS: C=2-0/TC  E=3-0/TC  G=4-0/TC
+```
+
+⭐ **Cada marcador oficial sigue con SU partido**, los de antes y los de después.
+El del borrado se va con él, por la cascada
+`resultados_oficiales_partidos → partidos`.
+
+El porqué: la tabla guarda `partido_id`, no una posición. Borrar renumera el
+`orden` de los partidos y **eso no mueve nada** en los oficiales.
+
+## ⛔ PERO AL MIRARLO APARECIÓ OTRA COSA, Y ÉSTA SÍ CORROMPE
+
+`oficiales.guardarManual` **empareja lo que llega con los partidos POR
+POSICIÓN**:
+
+```js
+const partidos = await partidosDe(c, jornadaId);     // ordenados por `orden`
+const filas = partidos.map((partido, i) => {
+  const enviado = resultados?.[i] || {};             // ⛔ por posición
+  return { partidoId: partido.id, ... };             // se guarda por id
+});
+```
+
+La escritura entra por posición y se almacena por id. Si la pantalla está
+desfasada, las posiciones ya no significan lo mismo. **Medido, dos formas de
+romperlo:**
+
+### 1 · Se corren los marcadores
+
+El administrador abre «Cargar resultados oficiales» con cuatro partidos. Mientras
+lo tiene abierto, se borra `C-D`. Guarda su lista de cuatro:
+
+```
+tras borrar C-D:                  A=1-0/TC  E=3-0/TC  G=4-0/TC
+tras guardar la lista VIEJA:      A=1-0/TC  E=2-0/TC  G=3-0/TC
+```
+
+⛔ **`E-F` se queda con el 2-0 que era de `C-D`, y `G-H` con el 3-0 de `E-F`.** Es
+exactamente «los resultados se corren» que Marco temía — sólo que no lo provoca
+el borrado, sino **volver a guardar los oficiales con la pantalla vieja**. Y van
+marcados `final`, así que quedan fijados.
+
+### 2 · Se borra un marcador terminado
+
+Otro administrador añade un quinto partido y le carga su 9-0. El primero, con su
+pantalla de cuatro, guarda:
+
+```
+con el quinto terminado 9-0:   A=1-0  C=2-0  E=3-0  G=4-0  I=9-0/TC
+tras guardar la lista de 4:    A=1-0  C=2-0  E=3-0  G=4-0  I=null-null/TC
+```
+
+⛔ **El 9-0 desaparece y queda `TC` sin marcador** — que es precisamente el estado
+de «anular un partido» de la entrada 127: **cero puntos para todos en ese
+partido**, sin que nadie lo pidiera y sin un error en ningún log.
+
+## ⭐ Y EL ARREGLO YA ESTÁ ESCRITO EN ESTE PROYECTO, PARA OTRA COSA
+
+`fijarComodines` tiene exactamente el guardia que falta aquí:
+
+```js
+if (existentes.length !== partidos.length) return { ok: false, motivo: 'no_coincide' };
+```
+
+Con su comentario: *«la pantalla manda la lista entera para cambiar una casilla.
+Si el número de partidos no coincide, lo que llega no es la misma jornada con
+otro comodín sino otra cosa, y aplicarla borraría partidos»*. **Palabra por
+palabra el caso de los oficiales**, y ahí sí está protegido.
+
+⭐ **Un contador de longitud ataja LAS DOS roturas medidas**: en la primera
+llegaban 4 para 3 partidos; en la segunda, 4 para 5.
+
+**Lo que se comprobó antes de proponerlo**, para no repetir el error de la 136
+—proponer un arreglo en una puerta que nadie usa—:
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Quién llama a `guardarManual`? | **Un solo sitio**: `POST /api/resultados-oficiales` |
+| ¿La pantalla manda la lista completa? | **Sí**: recorre todos los `.partido` renderizados |
+| ¿Lo usa el sincronizador del proveedor? | **No**: ése va por `escribir`, no se tocaría |
+| ¿Valida ya la longitud la ruta? | **No**: sólo que sea un array no vacío |
+
+⭐ Y un extra que ya está en la mano: el navegador **manda `equipo1` y `equipo2`
+en cada entrada**, y el servidor los ignora. Con eso se podría comprobar
+identidad y no sólo cantidad.
+
+⚠️ **Lo que NO se ha comprobado**: si alguna prueba del repositorio manda a
+propósito una lista más corta. Un `grep` de 21 llamadas no lo contesta, y decir
+que sí lo contesta sería inventarse una verificación. **Lo dice la suite al
+correrla**, y eso va antes de cualquier commit.
+
+**Archivos modificados:** ninguno. Esto es un análisis; el arreglo está
+propuesto, no hecho.
+
+**Verificación:**
+
+```
+experimento con el arnés en memoria, 11 escenarios, 11 en verde
+(los 6 de la entrada 136 más estos cinco):
+
+  G) borrar el del MEDIO ya terminado   -> cada oficial con SU partido  ✔
+  H) borrar el PRIMERO                  -> idem                         ✔
+  I) recargar oficiales con pantalla vieja (4 para 3)
+                                        -> ⛔ SE CORREN una posición
+  J) lista corta, el que falta sin marcador
+                                        -> inofensivo (no había nada)
+  K) lista corta, el que falta CON marcador
+                                        -> ⛔ SE BORRA su 9-0, queda TC sin marcador
+```
+
+**Hallazgos nuevos:**
+
+1. ⭐ **La pregunta era por el borrado y el fallo estaba en el guardado.** Borrar
+   un partido deja los oficiales perfectos; lo que los corrompe es **volver a
+   cargarlos con la pantalla desfasada**. Mirar lo que se pregunta y además lo
+   que está al lado.
+2. ⛔ **Escribir por posición y almacenar por id es un fallo esperando una
+   pantalla vieja.** El almacenamiento correcto no salva la escritura: el daño
+   entra en el emparejamiento, antes de llegar a la tabla.
+3. ⛔ **El mismo guardia existe para el comodín y falta aquí.** Dos sitios que
+   reciben «la lista entera de la jornada» desde la misma clase de pantalla, y
+   sólo uno comprueba que la lista siga siendo de esa jornada. ⭐ Cuando una
+   defensa se escribe para un caso, merece la pena preguntar **quién más recibe
+   lo mismo**.
+4. ⚠️ **J parecía demostrar que una lista corta es inofensiva, y era suerte**: el
+   partido que faltaba no tenía marcador. Repetirlo con uno que sí lo tenía
+   cambió la conclusión de «no pasa nada» a «se borra un resultado terminado».
+   ⭐ Un escenario benigno no prueba que el caso sea benigno: prueba que ESE
+   escenario lo era.
+5. ⚠️ **El daño queda FIJADO.** Los marcadores corridos entran con `final: true`,
+   así que además de estar mal quedan bloqueados para que el proveedor no los
+   corrija. El fallo se protege a sí mismo.
+
+**Pendiente / siguiente paso:**
+
+- 📌 **DECISIÓN DE MARCO: ¿el contador de longitud en `guardarManual`?** Tres
+  líneas, con precedente en `fijarComodines`, un solo llamador, y ataja las dos
+  roturas medidas. ⚠️ Antes de comitear hay que correr la suite, por si alguna
+  prueba manda listas cortas a propósito.
+- ⚠️ **Mientras no esté**: no cargar resultados oficiales con la pantalla
+  abierta de antes. **Recargar primero**, sobre todo si otro administrador ha
+  tocado la jornada.
 - 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
   **diciembre** en Neon.
 - El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.

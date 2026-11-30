@@ -220,7 +220,22 @@ const PREGUNTAS = [
    * guarda» escrito con tilde. Y este fragmento ademas dice lo que importa: que
    * el riesgo es real porque hay TRES personas que pueden editar.
    */
-  ['¿Se avisa del riesgo de dos admins a la vez?', 'tres personas que pueden editar jornadas', 'viva']
+  ['¿Se avisa del riesgo de dos admins a la vez?', 'tres personas que pueden editar jornadas', 'viva'],
+  /*
+   * ⛔ Lo de la entrada 137, y es lo mas peligroso que hay anotado sin arreglar:
+   * cargar resultados oficiales escribe POR POSICION, asi que con la pantalla
+   * desfasada corre los marcadores o borra uno terminado, y encima los deja
+   * fijados. Mientras no se arregle, la unica defensa es que quien cargue
+   * oficiales lo SEPA, y para eso tiene que estar en la cabecera.
+   */
+  /*
+   * ⚠️ SIN TILDES. El guion pasa a minusculas pero NO quita acentos, y buscar
+   * «ESCRIBE POR POSICION» fallaba contra «POSICIÓN» escrito con tilde. Me paso
+   * DOS veces el mismo dia, con esta pregunta y con la de los dos admins.
+   * Al anadir una pregunta: elegir un fragmento sin acentos, o comprobar que el
+   * texto de la cabecera lo lleva igual.
+   */
+  ['¿Se avisa de lo de cargar oficiales por posicion?', 'TC sin marcador', 'viva']
 ];
 
 /*
