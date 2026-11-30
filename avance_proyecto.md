@@ -634,9 +634,25 @@ documento.
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) |
 
 ##### Qué se puede tocar y esperar que funcione
+
+- ⭐ **BORRAR UN PARTIDO DE UNA JORNADA EN CURSO ES SEGURO** (136). Medido con
+  jornada empezada, pronósticos de todos y puntos en la tabla: los puntos **se
+  restan solos y exactos** (ana 20→15, beto 12→9) y **los resultados NO se
+  corren** — cada pronóstico sigue pegado a su partido. Vale desde la pantalla,
+  por la ruta de borrar, y **también si la jornada ya estaba congelada**: la foto
+  se recalcula en vez de quedarse con el número viejo.
+  ⭐ El porqué: `eliminarPartidos` renumera el `orden` pero **nunca toca el
+  `id`**, y `guardar` empareja **por `api_fixture_id`**, no por posición. En
+  producción, **0 de 260 partidos sin ese identificador**, así que el camino de
+  respaldo por posición —el que perdía pronósticos, M-02— nunca se dispara.
+  ⚠️ **Lo que sí puede pasar es que gane el último que guarda**: si otro
+  administrador añade un partido y tú guardas tu lista vieja, el suyo
+  desaparece; si lo borra, resucita como partido nuevo y sin pronósticos.
+  **`quiniela2026` tiene tres personas que pueden editar jornadas**, así que no
+  es teórico. La medida barata: **recargar la pantalla antes de editar**.
 
 - ⭐ **LA TREGUA: los relojes duermen cuando no hay nada que hacer** (129).
   `src/tregua.js` guarda **en memoria** hasta cuándo no hay trabajo, y los
@@ -23256,6 +23272,169 @@ ciclo de trabajo, 213 partidos de quinielas vivas:
 - 📌 **La cifra de CU-hrs de DICIEMBRE** en la página de uso de Neon. Noviembre
   no sirve: mezcla tres regímenes. ⚠️ Y al decidir el plan gratuito, contar con
   que una semana de eliminatorias puede acercarse a las 100.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
+
+---
+
+### 📌 Entrada 136 — 29 de noviembre de 2026 — Borrar un partido de una jornada en curso: medido, y el arreglo que propuse apuntaba a una puerta que nadie usa
+
+**Objetivo:** Marco: *«si ya empezó la jornada, todos pusieron resultados, y
+quiero eliminar un partido donde ya se habían sumado puntos… ¿los puntos se
+restan? ¿existe riesgo de que los resultados se corran?»*. Y después: *«¿corremos
+un riesgo si aplicamos ese fix que propones con el id del partido?»*.
+
+## LA RESPUESTA, MEDIDA DE PUNTA A PUNTA
+
+Se montó su escenario exacto: 4 partidos, dos jugadores con pronóstico en los
+cuatro, resultados oficiales cargados, puntos en la tabla. Se borró el **segundo**.
+
+```
+                    ANTES        DESPUÉS de quitar C-D
+   ana    J1 =        20                15     (pierde los 5 del exacto)
+   beto   J1 =        12                 9     (pierde los 3)
+
+   pronósticos de ana, pegados a SU partido:
+   antes:   A=1-0  C=2-0  E=3-0  G=4-0
+   después: A=1-0         E=3-0  G=4-0
+```
+
+⭐ **Los puntos se restan solos y exactos, y los resultados NO se corren.** `E`
+conserva su 3-0 y `G` su 4-0; no heredan nada del borrado.
+
+**Las tres vías, las tres comprobadas:**
+
+| Vía | Resultado |
+|---|---|
+| Desde la pantalla (guardar la jornada sin el partido) | ✔ 20→15, 12→9, cada pronóstico en su sitio |
+| `eliminar-partidos` por posición | ✔ idéntico |
+| Jornada ya **CONGELADA** | ✔ la foto se recalcula: ana de **20 a 15**, no se queda en 20 |
+
+El porqué: `eliminarPartidos` renumera el `orden` pero **nunca toca el `id`**
+(`WHERE p.id = nuevo.id`), y los pronósticos cuelgan de `partido_id`. Y los puntos
+de una jornada viva **no están guardados**: `tablaGeneral` los recalcula en cada
+lectura, así que no hay nada que restar — se vuelve a sumar sin ese partido.
+
+⭐ Esto **fue un fallo real** (M-02), y el comentario del código lo deja escrito:
+*«con la reconciliación por posición, eso borraba los pronósticos de todos los
+partidos POSTERIORES al que se quitó, en silencio»*.
+
+## ⛔ Y EL ARREGLO QUE PROPUSE ESTABA MAL APUNTADO
+
+Propuse que `eliminar-partidos` mandara **el id** en vez de la posición, después
+de demostrar que con una pantalla desfasada borra el partido equivocado. Al
+buscar quién llama a esa ruta:
+
+```
+grep -rn "eliminar-partidos" private/ public/   ->  NADA
+```
+
+⛔ **Ninguna pantalla la usa.** La pantalla de jornadas quita el partido de su
+lista y vuelve a guardar la jornada entera, o sea `POST /api/jornadas`. Así que
+mi arreglo habría sido **sin riesgo y sin beneficio**: endurecer una puerta por
+la que nadie pasa.
+
+⭐ Y lo que de verdad importaba estaba ya hecho en la puerta correcta:
+
+```js
+const hayIdentidad = existentes.length > 0
+  && existentes.every(e => e.api_fixture_id)
+  && partidos.every(p => p.apiFixtureId);
+```
+
+`guardar` **empareja por `api_fixture_id`**, que es exactamente lo que yo iba a
+proponer. ⚠️ Con un camino de respaldo por posición si a algún partido le falta
+el identificador — y eso sí se comprobó contra producción:
+
+```
+partidos en total : 260
+sin api_fixture_id:   0     ⭐ el camino por posición NUNCA se dispara
+```
+
+## ⚠️ EL RIESGO QUE SÍ QUEDA, Y NO ES EL QUE MARCO TEMÍA
+
+No es que se descoloquen los datos: es **que el último que guarda gana**. Medido:
+
+| Situación | Qué pasa |
+|---|---|
+| Otro admin **añade** un partido y Marco guarda su lista vieja | **el partido añadido desaparece**, sin aviso |
+| Otro admin **borra** un partido y Marco guarda su lista vieja | **resucita como partido NUEVO, con otro id y sin los pronósticos** (se los llevó la cascada) |
+
+Ninguna de las dos corrompe nada ni reparte puntos mal. Las dos **deshacen en
+silencio el trabajo de otro.**
+
+⛔ **Y no es teórico:** `quiniela2026` tiene **tres personas que pueden editar
+jornadas** — 1 propietario y 2 `admin_jornadas` — más 9 jugadores.
+
+## LO QUE SE RECOMIENDA, Y POR QUÉ NO ES «ARREGLARLO YA»
+
+Lo barato primero, que no toca código: **recargar la pantalla justo antes de
+editar**, y que no haya dos administradores en la misma jornada a la vez. Con eso
+el caso no se da.
+
+⚠️ **El arreglo de verdad —un guardado que se niegue si la jornada cambió— sí
+tiene riesgo**, y hay que decirlo: toca `POST /api/jornadas`, que es **el camino
+de escritura más importante de la aplicación**, el que ya lleva encima el
+pestillo, el rearme de avisos y la reconciliación. Una comprobación demasiado
+estricta empezaría a rechazar guardados legítimos —por ejemplo si el proveedor
+actualiza un marcador mientras alguien edita— y eso se nota mucho más que el
+problema que arregla.
+
+⭐ Si se hace, la forma correcta es: la pantalla manda **la lista de
+`api_fixture_id` que cree que tiene la jornada**, y el servidor rechaza el
+guardado si no coincide, **con un mensaje que diga qué cambió** en vez de un «no
+se pudo guardar».
+
+**Archivos modificados:** ninguno. Esto es un análisis.
+
+**Verificación:**
+
+```
+experimento con el arnés en memoria, 6 escenarios, 6 en verde:
+  A) desde la pantalla      -> 20→15, 12→9, pronósticos en su partido
+  B) eliminar-partidos      -> idéntico
+  C) jornada congelada      -> la foto baja de 20 a 15
+  D) borrar por posición con pantalla desfasada -> borra el partido EQUIVOCADO
+  E) guardar lista vieja    -> el partido que añadió otro DESAPARECE
+  F) guardar lista vieja    -> el que otro borró RESUCITA sin pronósticos
+
+contra PRODUCCIÓN (solo lectura):
+  260 partidos, 0 sin api_fixture_id
+  quiniela2026: 1 propietario + 2 admin_jornadas + 9 jugadores
+```
+
+**Hallazgos nuevos:**
+
+1. ⛔ **Propuse un arreglo sin comprobar quién usa lo que iba a arreglar.**
+   `eliminar-partidos` no la llama ninguna pantalla. Mi demostración del fallo
+   era correcta y el arreglo habría sido inútil: **enseñé un agujero en una
+   puerta tapiada**. ⭐ Antes de proponer un arreglo, buscar quién llama a eso.
+2. ⭐ **La defensa que iba a proponer ya existía, en el sitio correcto.** Leer
+   `guardar` antes de proponer habría ahorrado el paso entero — y de paso dice
+   algo bueno del código: el fallo ya se había visto y se arregló por identidad.
+3. ⚠️ **Un camino de respaldo es un riesgo latente que se puede medir.**
+   `guardar` cae a emparejar por posición si falta un `api_fixture_id`. En
+   producción son 0 de 260, así que hoy está muerto — pero conviene saber que
+   existe y que un dato importado a mano lo despertaría.
+4. ⭐ **«¿Cuántas personas pueden hacer esto?» cambia la respuesta.** Con un
+   administrador, la edición simultánea es teoría. Con tres, no. El dato no
+   estaba en el código: estaba en `membresias`.
+5. ⚠️ **Mi primer experimento midió cero y parecía un fallo de la aplicación.**
+   Puse los partidos con fecha pasada antes de guardar los pronósticos, y la
+   aplicación **no guarda pronósticos de partidos cerrados** — correctamente. El
+   escenario estaba vacío. ⭐ Un resultado de cero en un experimento propio es
+   antes sospechoso del experimento que del sistema.
+
+**Pendiente / siguiente paso:**
+
+- 📌 **DECISIÓN DE MARCO: ¿guardado con comprobación de desfase?** Descrito
+  arriba, con su riesgo. Mi recomendación: **no todavía** — primero la medida
+  barata (recargar antes de editar), y hacerlo sólo si el caso llega a pasar de
+  verdad.
+- 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
+  **diciembre** en Neon.
 - El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
 - §Deuda: la marca de «hora tocada a mano».
 - Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo

@@ -206,7 +206,21 @@ const PREGUNTAS = [
    *    una decision tan comoda como la media sugiere.
    */
   ['¿Se dice en cuanto quedo el coste de Neon?', 'CU-hrs/mes', 'viva'],
-  ['¿Se avisa de que un dia de eliminatorias cuesta?', 'eliminatorias', 'viva']
+  ['¿Se avisa de que un dia de eliminatorias cuesta?', 'eliminatorias', 'viva'],
+  /*
+   * Lo de la entrada 136. Marco pregunto si borrar un partido de una jornada en
+   * curso descoloca los puntos, y la respuesta medida es que no. Queda atado a
+   * la parte viva porque es una de las cosas que un administrador HACE, y la
+   * duda vuelve sola cada vez que hay que tocar una jornada empezada.
+   */
+  ['¿Se dice si se puede borrar un partido empezado?', 'JORNADA EN CURSO ES SEGURO', 'viva'],
+  /*
+   * ⚠️ Sin acentos a proposito: el guion pasa a minusculas pero NO quita
+   * tildes, asi que buscar «ultimo que guarda» fallaba contra «el ultimo que
+   * guarda» escrito con tilde. Y este fragmento ademas dice lo que importa: que
+   * el riesgo es real porque hay TRES personas que pueden editar.
+   */
+  ['¿Se avisa del riesgo de dos admins a la vez?', 'tres personas que pueden editar jornadas', 'viva']
 ];
 
 /*
