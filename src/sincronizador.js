@@ -43,6 +43,7 @@ const rankingMod = require('./ranking');
  * el mismo evento, y la comparación avisaría de discrepancias inventadas.
  */
 const { horaDelEvento } = require('./proveedor');
+const { comoApiDate, MS_PARA_AVISAR_FECHA } = require('./fechas');
 /*
  * Sólo para `pedirPasada`: cuando un partido termina hay que resolver sus
  * trivias, y el horizonte de la tregua no puede verlo solo.
@@ -449,6 +450,13 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
     const discrepancias = [];
     const sinDiscrepancia = [];
 
+    /*
+     * Los partidos a los que ESTE ciclo le mueve la hora. Se avisa de ellos
+     * FUERA de la transacción: avisar dentro contaría un cambio que todavía
+     * puede deshacerse.
+     */
+    const movidos = [];
+
     for (const partido of partidos) {
       const evento = cache.get(claves.get(partido.id))?.evento || null;
       const previo = anteriores.get(partido.id);
@@ -627,6 +635,159 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
     }
 
     /*
+     * ============================================================================
+     * ⛔⛔ CUANDO EL PROVEEDOR MUEVE UN PARTIDO HACIA ATRÁS, SE APLICA SOLO
+     * ============================================================================
+     *
+     * EL CASO REAL, 29 de noviembre de 2026. Tres partidos de la Jornada15
+     * estaban guardados para el DOMINGO 15:00 y el proveedor decía desde el
+     * **viernes 27 a la 01:20** que eran el SÁBADO. Se jugaron el sábado, el
+     * sistema los cerró bien —al empezar, por el estado— y **varias personas se
+     * quedaron sin poder llenar su quiniela**: la pantalla les decía domingo.
+     *
+     * ⚠️ El aviso existía y llevaba más de 24 horas puesto. Pero vivía en la
+     * pantalla de «Armar jornadas», y para verlo había que ir a mirar.
+     *
+     * ----------------------------------------------------------------------------
+     * POR QUÉ ESTO NO CONTRADICE LA DECISIÓN DE LA ENTRADA 123
+     * ----------------------------------------------------------------------------
+     *
+     * La 123 dejó escrito que «la hora del proveedor NO se aplica nunca sola», y
+     * esa regla sigue viva **para la dirección que la motivó**. Su razón fue
+     * literal: aplicarla *«habría reabierto los pronósticos de un partido en el
+     * minuto 71»*, con Marco viéndolo por televisión.
+     *
+     * ⭐ REABRIR ES MOVER LA HORA HACIA ADELANTE. La regla se escribió más amplia
+     * que su propio motivo, y las dos direcciones no son simétricas:
+     *
+     *   · hacia ADELANTE → reabre pronósticos de algo ya cerrado. Prohibido,
+     *     igual que antes. Sólo se anota y se avisa.
+     *   · hacia ATRÁS    → cierra antes, que es lo que va a pasar igual cuando
+     *     el proveedor dé el partido por empezado. Lo único que cambia es que
+     *     la pantalla deja de mentir **mientras todavía se puede llenar**.
+     *
+     * ----------------------------------------------------------------------------
+     * LAS TRES CONDICIONES, Y LA TERCERA ES LA QUE PROTEGE
+     * ----------------------------------------------------------------------------
+     *
+     * 1. El proveedor dice una hora MÁS TEMPRANA que la nuestra.
+     * 2. Lleva `HORAS_PARA_AVISAR_FECHA` diciéndolo (el mismo umbral del aviso:
+     *    deja fuera el ruido de una lectura suelta).
+     * 3. ⛔ La hora nueva **sigue estando por delante con margen**.
+     *
+     * La tercera existe porque **mover hacia atrás es irreversible en la
+     * práctica**: en cuanto los pronósticos se cierran y se hacen visibles,
+     * reabrir es justo lo que prohíben la 123 y el pestillo de la 125. Si el
+     * proveedor se equivoca y decimos «era hace una hora», cerramos a TODO el
+     * mundo al instante y sin vuelta atrás — peor que el problema que esto
+     * arregla, que sólo afectó a quien esperó.
+     *
+     * ⭐ Y en esa ventana aplicarlo no gana nada: si el partido de verdad
+     * empezó, el estado del proveedor ya lo está cerrando por la regla de
+     * siempre.
+     *
+     * ⭐ Con margen, en cambio, SIEMPRE QUEDA TIEMPO DE DESHACERLO, y deshacerlo
+     * es mover la hora hacia adelante — lo que dispara el pestillo y pide
+     * confirmación. El diseño se cierra sobre sí mismo.
+     *
+     * ----------------------------------------------------------------------------
+     * ⭐ Y NO PUEDE OSCILAR
+     * ----------------------------------------------------------------------------
+     *
+     * Al aplicar la hora, las dos coinciden, así que `fecha_proveedor` y
+     * `fecha_proveedor_desde` se limpian aquí mismo y el reloj de las dos horas
+     * vuelve a cero. Si el proveedor se desdice, su hora pasa a ser MÁS TARDE
+     * que la nuestra → dirección prohibida → sólo aviso. Cada afirmación del
+     * proveedor puede mover un partido hacia atrás **una sola vez**.
+     *
+     * ⚠️ Limpiar `avisado_en` y `notificado_en` no es un detalle: es lo que hace
+     * que la notificación de los 15 minutos salga a la hora BUENA. En el caso
+     * del 29 de noviembre salió el domingo a las 14:45, para partidos jugados el
+     * sábado — avisó un día tarde y con la hora equivocada.
+     *
+     * ⚠️ Con SAVEPOINT por lo mismo que el bloque de arriba: las migraciones de
+     * este proyecto se corren a mano, y un «column does not exist» aquí no puede
+     * tumbar la entrada de los marcadores, que son el producto.
+     */
+    try {
+      await c.query('SAVEPOINT aplicar_hora_proveedor');
+
+      /*
+       * Se eligen primero y se mueven después, en vez de un UPDATE con
+       * RETURNING, porque el aviso necesita la hora VIEJA y después del UPDATE
+       * ya no existe en ninguna parte.
+       *
+       * ⚠️ `api_date` es TEXTO en hora de Costa Rica (`YYYY-MM-DD HH:MM`), así
+       * que estas comparaciones son alfabéticas — y funcionan **sólo** porque el
+       * formato lleva ceros a la izquierda. El límite del margen se construye
+       * con `comoApiDate`, que es la única función que sabe pasar un `Date` a
+       * ese formato: calcularlo a mano aquí serían las 6 horas de desfase de la
+       * Entrada 086 esperando a que alguien las reintroduzca.
+       */
+      const limite = comoApiDate(new Date(ahora.getTime() + MS_PARA_AVISAR_FECHA));
+      const desdeMaximo = new Date(ahora.getTime() - MS_PARA_AVISAR_FECHA);
+
+      const { rows: candidatos } = await c.query(
+        /*
+         * ⛔ `SELECT *` Y NO LA LISTA DE COLUMNAS, y no es pereza.
+         *
+         * Nombrar `fecha_proveedor` en un SELECT explícito es lo que tumbó
+         * media aplicación el 10 de octubre de 2026 en una base sin migrar
+         * (Entrada 124), y hay un centinela que lo prohíbe — me lo rechazó al
+         * escribir esto. La regla del proyecto: esas columnas se leen con
+         * `SELECT *`, que no falla si no están, o no se leen.
+         *
+         * ⚠️ El `WHERE` sí puede nombrarlas: va dentro de este punto de
+         * guardado, así que una columna que falte se queda en un aviso en el
+         * registro y no se lleva por delante los marcadores.
+         */
+        `SELECT *
+           FROM partidos
+          WHERE jornada_id = $1
+            AND fecha_proveedor IS NOT NULL
+            AND fecha_proveedor < api_date
+            AND fecha_proveedor_desde <= $2
+            AND fecha_proveedor > $3`,
+        [jornadaId, desdeMaximo, limite]);
+
+      if (candidatos.length) {
+        await c.query(
+          `UPDATE partidos
+              SET api_date = fecha_proveedor,
+                  fecha_proveedor = NULL,
+                  fecha_proveedor_desde = NULL,
+                  compartido_en = NULL,
+                  avisado_en = NULL,
+                  notificado_en = NULL
+            WHERE id = ANY($1::uuid[])`,
+          [candidatos.map(c => c.id)]);
+
+        /* El aviso previo de la jornada también se rearma, como en `guardar`. */
+        await c.query('UPDATE jornadas SET avisado_2h_en = NULL WHERE id = $1', [jornadaId]);
+
+        /*
+         * La hora VIEJA sale de `api_date` leído ANTES del UPDATE, y la nueva
+         * de `fecha_proveedor`. Después del UPDATE la vieja no existe en
+         * ninguna parte, y el aviso la necesita para decir «de X a Y».
+         */
+        movidos.push(...candidatos.map(c => ({
+          equipo1: c.equipo1, equipo2: c.equipo2,
+          vieja: c.api_date, nueva: c.fecha_proveedor
+        })));
+      }
+
+      await c.query('RELEASE SAVEPOINT aplicar_hora_proveedor');
+    } catch (error) {
+      await c.query('ROLLBACK TO SAVEPOINT aplicar_hora_proveedor').catch(() => {});
+      console.error(
+        '  · no se pudo aplicar la hora del proveedor en "' + jornadaNombre + '": '
+        + error.message
+        + '\n    ⚠️ Si dice «column ... does not exist», falta correr'
+        + ' db/migraciones/016-fecha-del-proveedor.sql en Neon.'
+        + '\n    Los marcadores siguen entrando; lo que no pasa es el movimiento de hora.');
+    }
+
+    /*
      * ⚠️ Los fallos por partido se registran aquí, con nombre y motivo, y NO
      * tumban la jornada. Antes un solo valor que la base rechazara dejaba sin
      * actualizar todos los partidos —también los correctos— y el registro sólo
@@ -660,7 +821,7 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
     const algoTermino = [...nuevos.entries()].some(([id, o]) =>
       o.estado === 'TC' && anteriores.get(id)?.estado !== 'TC');
 
-    return { ok: true, escritos: filas.length, cambiaronPuntos, algoTermino };
+    return { ok: true, escritos: filas.length, cambiaronPuntos, algoTermino, movidos };
   });
 
   /*
@@ -669,6 +830,32 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
    */
   if (resultado.ok && resultado.algoTermino) {
     tregua.pedirPasada(Date.now() + MARGEN_TRIVIAS_MS);
+  }
+
+  /*
+   * ⛔ EL AVISO DE QUE SE MOVIÓ UNA HORA, FUERA DE LA TRANSACCIÓN.
+   *
+   * Dentro contaría un cambio que todavía puede deshacerse, y un correo no se
+   * puede «rollbackear». Mismo criterio que la pasada de las trivias de arriba.
+   *
+   * ⚠️ `require` AQUÍ DENTRO, no arriba. `aviso-hora` necesita `notificaciones`
+   * y `correo`, y este módulo ya está en el centro del grafo de requires: un
+   * ciclo al cargar dejaría medio `module.exports` en `undefined` sin fallar de
+   * forma reconocible. Cargarlo cuando se usa evita la pregunta entera, y hay
+   * precedente en `src/rutas/admin.js`.
+   *
+   * ⭐ Y un fallo al avisar NO puede tumbar la sincronización: la hora ya está
+   * aplicada y los marcadores escritos. Si el correo falla, se grita y se sigue.
+   */
+  if (resultado.ok && resultado.movidos?.length) {
+    require('./aviso-hora')
+      .anunciarMovimientos(quinielaId, jornadaNombre, resultado.movidos)
+      .catch(error => {
+        console.error(
+          '  · no se pudo avisar del cambio de hora en "' + jornadaNombre + '": '
+          + error.message
+          + '\n    ⚠️ La hora SÍ se movió; lo que falló es el aviso.');
+      });
   }
 
   if (!resultado.ok || !resultado.cambiaronPuntos) {

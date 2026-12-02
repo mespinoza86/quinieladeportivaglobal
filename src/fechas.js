@@ -115,6 +115,29 @@ function comoApiDate(fecha) {
     + ` ${dos(enCostaRica.getUTCHours())}:${dos(enCostaRica.getUTCMinutes())}`;
 }
 
+/*
+ * ============================================================================
+ * CUÁNTO TIENE QUE INSISTIR EL PROVEEDOR PARA QUE SU HORA CUENTE
+ * ============================================================================
+ *
+ * Dos horas. El porqué está escrito en `src/jornadas.js`, donde nació: el
+ * proveedor cambia de opinión en lecturas sueltas, y avisar con la primera
+ * habría sido avisar de algo falso.
+ *
+ * ⚠️ VIVE AQUÍ, Y NO EN `jornadas.js`, PORQUE AHORA LA USAN DOS SITIOS:
+ *
+ *   · `jornadas.partidoPublico` decide con ella si SALE EL AVISO en pantalla;
+ *   · `sincronizador` decide con ella si APLICA la hora automáticamente
+ *     cuando el proveedor la mueve hacia atrás.
+ *
+ * Dos copias de «2 horas» en dos archivos serían dos verdades sobre lo mismo, y
+ * el día que una cambiara la otra se quedaría atrás sin fallar. Este módulo no
+ * requiere nada, así que puede importarlo cualquiera sin ciclos.
+ */
+const HORAS_PARA_AVISAR_FECHA = 2;
+const MS_PARA_AVISAR_FECHA = HORAS_PARA_AVISAR_FECHA * 60 * 60 * 1000;
+
 module.exports = {
-  extraerFechaApi, parseFechaPartidoCostaRica, partidoYaInicio, comoApiDate
+  extraerFechaApi, parseFechaPartidoCostaRica, partidoYaInicio, comoApiDate,
+  HORAS_PARA_AVISAR_FECHA, MS_PARA_AVISAR_FECHA
 };

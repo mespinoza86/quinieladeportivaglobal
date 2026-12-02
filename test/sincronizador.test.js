@@ -1162,3 +1162,191 @@ test('un partido interrumpido se consulta cada 15 minutos, no cada uno', () => {
   assert.equal(proxima.getTime() - ahora.getTime(), fixtures.VENTANAS_MS.inminente,
     'puede tardar horas en reanudarse: cada minuto es cuota tirada');
 });
+
+/*
+ * ============================================================================
+ * ⛔ CUANDO EL PROVEEDOR ADELANTA LA HORA, SE APLICA SOLA
+ * ============================================================================
+ *
+ * EL CASO REAL, 29 de noviembre de 2026. Tres partidos de la Jornada15 estaban
+ * guardados para el DOMINGO 15:00 y el proveedor decía desde el viernes de
+ * madrugada que eran el SÁBADO. Se jugaron el sábado, el sistema los cerró bien
+ * —al empezar, por el estado— y **varias personas se quedaron sin poder llenar
+ * su quiniela**, porque la pantalla les decía domingo.
+ *
+ * ⚠️ El aviso existía y llevaba más de 24 horas puesto, pero vivía en «Armar
+ * jornadas» y había que ir a mirarlo.
+ *
+ * ⭐ LA REGLA DE LA 123 SIGUE VIVA PARA SU DIRECCIÓN. Su motivo fue literal:
+ * aplicar la hora *«habría reabierto los pronósticos de un partido en el minuto
+ * 71»*. Reabrir es mover HACIA ADELANTE, y eso sigue prohibido. Hacia ATRÁS sólo
+ * cierra antes, que es lo que va a pasar igual; lo que cambia es que la pantalla
+ * deja de mentir mientras todavía se puede llenar.
+ *
+ * ⛔ LA PRUEBA QUE MÁS IMPORTA DE ESTE BLOQUE es la del margen: mover hacia
+ * atrás es irreversible en la práctica, así que si la hora nueva ya pasó NO se
+ * toca nada.
+ */
+
+/** Envejece la marca de la discrepancia, DENTRO del contexto de RLS. */
+async function envejecerDiscrepancia(quinielaId, horas) {
+  await db.enQuiniela(quinielaId, async c => c.query(
+    "UPDATE partidos SET fecha_proveedor_desde = now() - ($1 || ' hours')::interval",
+    [String(horas)]));
+}
+
+/* Un partido lejano, para que la hora adelantada siga teniendo margen. */
+const LEJOS = '2099-06-02 15:00';
+const LEJOS_ANTES = '2099-06-01 17:00';
+
+test('⭐ el proveedor adelanta la hora y lleva 2 h diciéndolo: se aplica sola', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: LEJOS })]);
+
+  const ciclo = () => sinc.ejecutarCiclo({
+    consultar: async () => eventoConHora('2099-06-01', '17:00'),
+    reescribirJornada: sinc.reescribirJornadaDesdeCache
+  });
+
+  await ciclo();
+
+  /* Recién detectada: todavía NO se mueve. */
+  let fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.api_date, LEJOS, 'una lectura suelta no mueve nada');
+  assert.equal(fila.fecha_proveedor, LEJOS_ANTES, 'pero queda anotada');
+
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await ciclo();
+
+  fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.api_date, LEJOS_ANTES, '⭐ la hora nuestra pasa a ser la del proveedor');
+  assert.equal(fila.fecha_proveedor, null, 'y la discrepancia se limpia: ya coinciden');
+  assert.equal(fila.fecha_proveedor_desde, null, 'el reloj de las dos horas vuelve a cero');
+});
+
+test('⛔ LO QUE MÁS IMPORTA: si la hora adelantada YA PASÓ, no se mueve nada', async () => {
+  const q = await quinielaNueva();
+
+  /*
+   * Nuestra hora es dentro de un rato; la del proveedor, en el pasado. Aplicarla
+   * cerraría los pronósticos de todo el mundo al instante y sin vuelta atrás,
+   * porque reabrir es lo que prohíben la 123 y el pestillo de la 125.
+   *
+   * ⭐ Y no ganaría nada: si el partido de verdad empezó, el estado del
+   * proveedor ya lo está cerrando por la regla de siempre.
+   */
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: '2020-01-02 15:00' })]);
+
+  const ciclo = () => sinc.ejecutarCiclo({
+    consultar: async () => eventoConHora('2020-01-01', '17:00'),
+    reescribirJornada: sinc.reescribirJornadaDesdeCache
+  });
+
+  await ciclo();
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await ciclo();
+
+  const fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.api_date, '2020-01-02 15:00',
+    '⛔ nuestra hora NO se toca cuando la del proveedor ya pasó');
+  assert.equal(fila.fecha_proveedor, '2020-01-01 17:00',
+    'sigue anotada, para que el administrador la vea y decida');
+});
+
+test('con sólo una hora insistiendo, todavía no se mueve', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: LEJOS })]);
+
+  const ciclo = () => sinc.ejecutarCiclo({
+    consultar: async () => eventoConHora('2099-06-01', '17:00'),
+    reescribirJornada: sinc.reescribirJornadaDesdeCache
+  });
+
+  await ciclo();
+  await envejecerDiscrepancia(q.id, 1);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await ciclo();
+
+  const fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.api_date, LEJOS, 'una hora no son dos');
+  assert.equal(fila.fecha_proveedor, LEJOS_ANTES);
+});
+
+test('⭐ y NO OSCILA: después de mover, si el proveedor se desdice no vuelve', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: LEJOS })]);
+
+  const conHora = hora => () => sinc.ejecutarCiclo({
+    consultar: async () => eventoConHora('2099-06-01', hora),
+    reescribirJornada: sinc.reescribirJornadaDesdeCache
+  });
+
+  await conHora('17:00')();
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await conHora('17:00')();
+
+  assert.equal((await horaGuardada(q.id, 'J1')).api_date, LEJOS_ANTES, 'movido');
+
+  /*
+   * El proveedor vuelve a decir la hora original, que ahora es MÁS TARDE que la
+   * nuestra. Esa dirección reabriría pronósticos, así que está prohibida.
+   */
+  const volver = () => sinc.ejecutarCiclo({
+    consultar: async () => eventoConHora('2099-06-02', '15:00'),
+    reescribirJornada: sinc.reescribirJornadaDesdeCache
+  });
+
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await volver();
+  await envejecerDiscrepancia(q.id, 5);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await volver();
+
+  const fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.api_date, LEJOS_ANTES,
+    '⭐ se queda donde lo movimos: hacia adelante NUNCA se aplica solo');
+  assert.equal(fila.fecha_proveedor, LEJOS,
+    'y lo que dice el proveedor queda anotado, para que un humano decida');
+});
+
+test('al mover la hora se rearman los avisos, para que no lleguen tarde', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: LEJOS })]);
+
+  /*
+   * Se marcan como ya avisados. Sin rearmarlos, la notificación de los quince
+   * minutos saldría a la hora VIEJA — en el caso real salió el domingo a las
+   * 14:45 para partidos jugados el sábado.
+   */
+  await db.enQuiniela(q.id, async c => c.query(
+    'UPDATE partidos SET avisado_en = now(), notificado_en = now(), compartido_en = now()'));
+
+  const ciclo = () => sinc.ejecutarCiclo({
+    consultar: async () => eventoConHora('2099-06-01', '17:00'),
+    reescribirJornada: sinc.reescribirJornadaDesdeCache
+  });
+
+  await ciclo();
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await ciclo();
+
+  const fila = await db.enQuiniela(q.id, async c => {
+    const { rows } = await c.query(
+      "SELECT p.avisado_en, p.notificado_en, p.compartido_en FROM partidos p"
+      + " JOIN jornadas j ON j.id = p.jornada_id WHERE j.nombre = 'J1'");
+    return rows[0];
+  });
+
+  assert.equal(fila.avisado_en, null, 'el aviso previo se rearma');
+  assert.equal(fila.notificado_en, null, 'y la notificación de los 15 minutos también');
+  assert.equal(fila.compartido_en, null, 'y el aviso de compartir');
+});

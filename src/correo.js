@@ -255,7 +255,46 @@ async function enviarAvisoDeCompartir({ para, nombre, quiniela, resumen, cuantos
   });
 }
 
+/**
+ * «Se movió la hora de un partido», a los administradores.
+ *
+ * ⚠️ Es un aviso de algo YA HECHO, no una pregunta. El texto tiene que dejar
+ * claras tres cosas en el primer párrafo —qué partido, de qué hora a qué hora, y
+ * que puede revertirse— porque quien lo lea quizá esté en el teléfono y no vaya
+ * a abrir nada.
+ *
+ * ⛔ Y dice POR QUÉ se movió solo. Un cambio automático sin explicación es lo
+ * que hace que alguien lo deshaga «por si acaso» y vuelva a dejar la hora mala.
+ */
+async function enviarCambioDeHora({ para, nombre, quiniela, jornada, movidos, resumen, url }) {
+  const uno = movidos?.length === 1;
+
+  const { texto, html } = plantilla({
+    titulo: uno ? 'Un partido cambió de hora' : 'Varios partidos cambiaron de hora',
+    saludo: nombre ? `Hola ${nombre}:` : 'Hola:',
+    parrafo: `En «${quiniela}», ${jornada}: el proveedor adelantó la hora de `
+      + `${uno ? 'un partido' : movidos.length + ' partidos'} y llevaba más de dos `
+      + `horas diciéndolo, así que ya ${uno ? 'quedó movido' : 'quedaron movidos'} — `
+      + `${resumen}. `
+      + 'Se hizo solo para que la gente vea la hora correcta y pueda llenar su '
+      + 'quiniela a tiempo. Si no es correcto, puedes cambiarlo en Armar jornadas.',
+    boton: 'Abrir Armar jornadas',
+    url: url || '',
+    pie: 'Este aviso sólo llega a quien administra jornadas.'
+  });
+
+  await enviar({
+    para,
+    asunto: uno
+      ? `Cambio de hora en ${jornada} — ${quiniela}`
+      : `${movidos.length} cambios de hora en ${jornada} — ${quiniela}`,
+    texto,
+    html
+  });
+}
+
 module.exports = {
+  enviarCambioDeHora,
   TRANSPORTE, bandeja,
   escapar, plantilla, intentar,
   enviarVerificacion, enviarRestablecer, enviarAvisoDeCompartir

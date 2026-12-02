@@ -56,7 +56,7 @@ const PREGUNTAS = [
   ['¿Se dice cómo saber el commit de verdad?', 'git log origin/main..main'],
   ['¿Cuántas pantallas hay?',              String(sh('ls public/*.html | wc -l'))],
   ['¿Cuántos scripts de navegador?',       String(sh('ls private/js/*.js | wc -l'))],
-  ['¿Cuántas pruebas rápidas?',            '713'],
+  ['¿Cuántas pruebas rápidas?',            '718'],
   ['¿Cuántas de navegador?',               '232'],
   ['¿Cuántas migraciones?',                String(sh('ls db/migraciones/*.sql | wc -l'))],
   ['¿Qué hace `aviso.js`?',                'aviso.js'],
@@ -235,7 +235,21 @@ const PREGUNTAS = [
    * Al anadir una pregunta: elegir un fragmento sin acentos, o comprobar que el
    * texto de la cabecera lo lleva igual.
    */
-  ['¿Se avisa de lo de cargar oficiales por posicion?', 'TC sin marcador', 'viva']
+  ['¿Se avisa de lo de cargar oficiales por posicion?', 'TC sin marcador', 'viva'],
+  /*
+   * Lo de la entrada 141. Dos preguntas, y la segunda es la que importa:
+   *
+   *  · que la hora adelantada se aplica SOLA -si no esta escrito, el de manana
+   *    ve una hora que nadie puso y no sabe de donde salio-;
+   *  · y que la direccion contraria sigue prohibida, con su motivo. Esa regla
+   *    ya se escribio una vez mas amplia que su motivo y costo que varias
+   *    personas no pudieran jugar; sin el porque a la vista, alguien la vuelve
+   *    a ampliar.
+   *
+   * ⚠️ Sin tildes: el guion pasa a minusculas pero NO quita acentos.
+   */
+  ['¿Se dice que la hora adelantada se aplica sola?', 'SE APLICA SOLA', 'viva'],
+  ['¿Se dice por que la contraria no?', 'minuto 71', 'viva']
 ];
 
 /*
@@ -298,6 +312,9 @@ const NO_DEBE_QUEDAR = [
   ['710 pruebas',  'las rapidas pasaron a 713 con el guardia de los oficiales (138)'],
   ['710 + 232',    'la suma de antes de la entrada 138'],
   ['710/710',      'la corrida de antes del guardia de los oficiales'],
+  ['713 pruebas',  'las rapidas pasaron a 718 con la hora automatica (141)'],
+  ['713 + 232',    'la suma de antes de la entrada 141'],
+  ['713/713',      'la corrida de antes de la hora automatica'],
   /* El centinela de la sonda de salud (131). */
   ['709 pruebas',  'las rapidas pasaron a 710 con el centinela de la sonda (131)'],
   ['709 + 232',    'la suma de antes de la entrada 131'],

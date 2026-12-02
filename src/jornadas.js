@@ -41,7 +41,9 @@
 
 const db = require('./db');
 const pronosticos = require('./pronosticos');
-const { parseFechaPartidoCostaRica, partidoYaInicio } = require('./fechas');
+const {
+  parseFechaPartidoCostaRica, partidoYaInicio, HORAS_PARA_AVISAR_FECHA
+} = require('./fechas');
 /* `validacion` es puro y no importa nada: no hay ciclo posible. */
 const { errorDeValidacion } = require('./validacion');
 
@@ -58,7 +60,8 @@ const { errorDeValidacion } = require('./validacion');
  * sirve: una reprogramación de verdad se decide con días de antelación, y quien
  * la ve es el administrador cuando abre a armar la jornada, no en tiempo real.
  */
-const HORAS_PARA_AVISAR_FECHA = 2;
+/* ⚠️ Vive en `src/fechas.js` desde que el sincronizador tambien la usa para
+ * decidir si aplica la hora del proveedor. Dos copias serian dos verdades. */
 
 function partidoPublico(fila, ahora = new Date()) {
   /*
