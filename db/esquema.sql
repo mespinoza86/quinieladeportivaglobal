@@ -380,6 +380,19 @@ CREATE TABLE partidos (
   fecha_proveedor       text,
   fecha_proveedor_desde timestamptz,
   /*
+   * Cuando se aviso a los administradores de ESTE desacuerdo (migracion 017).
+   *
+   * Hace falta porque el aviso de la direccion "mas tarde" NO cambia ningun
+   * dato: la discrepancia sigue ahi en el ciclo siguiente, y el ciclo corre
+   * cada minuto. Sin esta marca llegaria una notificacion y un correo POR
+   * MINUTO hasta que alguien tocara la hora.
+   *
+   * Se limpia cuando las horas vuelven a coincidir, para que un desacuerdo
+   * NUEVO vuelva a avisar. Sin eso, el primer aviso de un partido seria el
+   * unico de su vida.
+   */
+  fecha_proveedor_avisado_en timestamptz,
+  /*
    * Cuando salieron al grupo los pronosticos de este partido (migracion 008).
    * NULL = todavia no. Es lo unico que impide que la pantalla de compartir
    * vuelva a proponer lo ya enviado despues de un reinicio de Render.

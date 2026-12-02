@@ -56,7 +56,7 @@ const PREGUNTAS = [
   ['¿Se dice cómo saber el commit de verdad?', 'git log origin/main..main'],
   ['¿Cuántas pantallas hay?',              String(sh('ls public/*.html | wc -l'))],
   ['¿Cuántos scripts de navegador?',       String(sh('ls private/js/*.js | wc -l'))],
-  ['¿Cuántas pruebas rápidas?',            '718'],
+  ['¿Cuántas pruebas rápidas?',            '725'],
   ['¿Cuántas de navegador?',               '232'],
   ['¿Cuántas migraciones?',                String(sh('ls db/migraciones/*.sql | wc -l'))],
   ['¿Qué hace `aviso.js`?',                'aviso.js'],
@@ -315,6 +315,9 @@ const NO_DEBE_QUEDAR = [
   ['713 pruebas',  'las rapidas pasaron a 718 con la hora automatica (141)'],
   ['713 + 232',    'la suma de antes de la entrada 141'],
   ['713/713',      'la corrida de antes de la hora automatica'],
+  ['718 pruebas',  'las rapidas pasaron a 725 con la fase 2 del aviso (142)'],
+  ['718 + 232',    'la suma de antes de la entrada 142'],
+  ['718/718',      'la corrida de antes de la fase 2'],
   /* El centinela de la sonda de salud (131). */
   ['709 pruebas',  'las rapidas pasaron a 710 con el centinela de la sonda (131)'],
   ['709 + 232',    'la suma de antes de la entrada 131'],

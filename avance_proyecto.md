@@ -24,7 +24,7 @@ git branch --show-current   # debe decir: main
 git status                  # debe estar limpio
 git log --oneline -8        # qué se hizo en la última sesión
 git log origin/main..main   # ⚠️ si sale algo, hay commits SIN EMPUJAR
-npm test                    # 718/718
+npm test                    # 725/725
 npm run test:e2e            # 232/232, ~16 min
 
 node scripts/auditar-bitacora.js   # ¿este archivo sigue respondiendo lo que hace falta?
@@ -78,14 +78,14 @@ entradas de bitácora (040 a 052).
 
 | Qué | Estado |
 |---|---|
-| Pruebas rápidas | **718**, ~2 min |
+| Pruebas rápidas | **725**, ~2 min |
 | Pruebas de navegador | **232**, ~16 min, contra el servidor de verdad |
 | Rutas | **115**, todas sobre PostgreSQL |
 | `server.js` | **Borrado.** Empezó con 5.270 líneas el 14 de agosto |
 | `arrancar.js` | 88 líneas: abre el puerto, comprueba el rol, arranca los relojes |
 | `src/` | 31 módulos + `src/rutas/` (6) |
 | Mongo en el proyecto | **Nada.** Ni `mongoose`, ni `connect-mongo`, ni `mongodb-memory-server` |
-| Base en Neon | ✅ **Las 16 migraciones corridas.** La 016 el 10 de octubre de 2026; desde entonces el esquema no se ha tocado |
+| Base en Neon | ✅ **Las 17 migraciones corridas.** La **017** (`fecha_proveedor_avisado_en`) la corrió Marco el **1 de diciembre de 2026**, y se comprobó con `information_schema` **más su comentario** —eso distingue «corrió la migración» de «alguien añadió una columna»— y con un CONTROL de una columna inventada que dio cero |
 | Producción | ⚠️ **Hay que jalar desde Render.** En GitHub está todo; producción se queda donde se jaló la última vez — mira la fila de Producción del PUNTO DE PARTIDA, que es la que se mantiene al día. En uso, con cuentas y quinielas de verdad |
 | Tráfico a Neon | ✅ **~0,6 GB/mes** de 500, medido. Era 20,4 GB a principios de septiembre. ⚠️ **No es lo que se cobra** |
 | ✅ Cómputo en Neon | ⭐ **Comprobado otra vez el 1 de diciembre**: arrancó ese mismo día, y el ritmo sostenido es **4 escrituras/min —sólo el cerrojo—** contra las 34 constantes de antes. **Era el 100% del recibo**: ~197 CU-hrs/mes a $0,106 → ~$21/mes, casi todo encendido sin nada que hacer. **Arreglado** con la **tregua** (129) más la sonda de salud en `/healthz` (131); confirmado el 28-nov que el cómputo se duerme y despierta en el minuto calculado (132). ⭐ **Estimación con 97 días de historia real: 45 CU-hrs/mes (~$4,78)**, de 100 que da el plan gratuito — 63 de 97 días tienen partidos, media de **6,0 h despierto por día natural** (135). ⚠️ Es un **suelo**: no cuenta el tráfico de los usuarios. Y la cifra de verdad sólo la da la página de uso de Neon, en **diciembre** |
@@ -629,12 +629,12 @@ documento.
 | ⛔ Cómo NO comprobarlo (14 de noviembre de 2026) | **Marco:** *«¿por qué dices que los 4 partidos de vuelta siguen cerrados y con el marcador equivocado, si estoy revisando el marcador y está sin definir y la hora de cierre está bien?»*. Tenía razón: yo repetía **esta misma fila escrita el 10 de octubre** como si fuera de hoy. ⭐ Una fila que dice «comprobado el 10 de octubre» es **verdad como historia y mentira como presente**, y el mes de diferencia no se ve al leerla. Si la frase es «producción está en X», **se vuelve a mirar**, aunque la fila lo diga con fecha y con pruebas |
 | Producción (histórico) | ⚠️ Lo anterior a la 121. Todo lo anterior **sí está puesto: comprobado el 8 de octubre de 2026**, no afirmado — las tres marcas de los últimos commits de código estaban servidas (`panelSinJornadas`, la tarjeta de «Pronósticos» con su `hidden`, y `textoDeInvitacion` ×4, idéntico al local), con CONTROL en cero para una marca inventada y para la versión vieja de esa tarjeta. ⭐ **Cómo se comprueba otra vez:** buscar en lo que sirve Render una marca que sólo exista en la versión nueva —para la 121, `horaPartido` en `/js/jornadas.js`—, dos lecturas seguidas, y un CONTROL que tenga que dar cero. Nunca comparar tamaños (§C) |
 | Base de datos | ✅ Las **16** migraciones corridas. ⭐ La **016** (`016-fecha-del-proveedor.sql`) **ya está en Neon**: Marco la corrió el 10 de octubre y se comprobó con `information_schema` —las dos columnas de `partidos`, con sus tipos—. ⚠️ Se corren **A MANO** en el editor SQL de Neon con el rol dueño: no hay ejecutor automático, y olvidarlo ya costó cuatro pantallas caídas (124) |
-| Pruebas | **718** rápidas + **232** de navegador, en verde y **cero flaky** |
+| Pruebas | **725** rápidas + **232** de navegador, en verde y **cero flaky** |
 | ⛔ Estado del CI | **Compruébalo con `node scripts/estado-ci.js`**, no con la memoria. ⚠️ Estuvo **cinco corridas en rojo, del 10 de octubre al 14 de noviembre**, y no lo rompió ningún cambio: la **auditoría de dependencias** se puso roja sola cuando se publicaron cuatro avisos contra un `package-lock.json` congelado. Arreglado con cinco saltos de parche (130), `npm audit --omit=dev` en **0 vulnerabilidades**. ⭐ Y el correo de GitHub nombra el *workflow* —que se llama «Pruebas»—, **no el paso**: las pruebas estaban verdes en las cinco |
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) y ⭐ **la fase 2: la que atrasa se avisa una vez, y 13 avisos viejos que iban a salir de golpe** (142) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -756,6 +756,19 @@ documento.
   proveedor se desdice su hora pasa a ser «más tarde», que nunca se aplica sola.
   ⭐ Y de paso arregla que **la notificación de los 15 minutos salía a la hora
   vieja** — en el incidente salió el domingo para partidos del sábado.
+- ⭐ **Y SI EL PROVEEDOR LA ATRASA, SE AVISA UNA VEZ** (142). No se aplica nunca
+  —reabriría pronósticos— así que llega **notificación + correo** diciendo qué no
+  cuadra, **por qué no se arregló solo** y que vayas a mirarlo.
+  ⭐ **Una vez por desacuerdo**, no una por minuto: lo garantiza
+  `fecha_proveedor_avisado_en` (migración **017**), que se limpia cuando las
+  horas vuelven a coincidir para que un desacuerdo nuevo sí vuelva a avisar.
+  ⭐ **El mensaje dice cuándo son 6 o 7 horas exactas**, que suele ser el fallo
+  de huso del proveedor —13 de las 16 discrepancias históricas lo son—. No se
+  silencian: se explican, para que decidas en dos segundos.
+  ⛔ **Y NO se avisa de un partido ya jugado**: el aviso pide ir a corregir, y
+  ahí no hay nada que corregir. Se descubrió comprobando la migración, con **13
+  discrepancias viejas** que habrían disparado trece avisos de golpe el primer
+  día. ⚠️ La discrepancia sí se sigue anotando: **no avisar no es ocultar**.
 - ⭐ **El pestillo** (125). Si un guardado reabriría el pronóstico de un partido
   ya cerrado, el **servidor** lo rechaza y la pantalla pregunta nombrando el
   partido y las dos horas. Decir «no» no guarda nada.
@@ -1004,7 +1017,7 @@ correo que hay que encender.
 > estamos, qué se propone, y qué hace falta de él.
 
 **Dónde estamos: no hay nada a medias.** Todo lo construido está desplegado y
-funcionando, **las dieciseis migraciones corridas**, **718 + 232** pruebas en
+funcionando, **las dieciseis migraciones corridas**, **725 + 232** pruebas en
 verde, el árbol limpio y `main` al día con `origin`. **No hay ninguna tarea
 empezada sin terminar.**
 
@@ -1411,7 +1424,7 @@ Lo que sí conviene saber:
 
 ```bash
 npm start                  # arranca la aplicación. Exige DATABASE_URL
-npm test                   # las 718 pruebas rápidas, ~2 min
+npm test                   # las 725 pruebas rápidas, ~2 min
 npm run test:postgres      # 390 de los módulos ⚠️ NO incluye cobros.test.js
 npm run test:rutas         # solo las 212 del servidor
 npm run test:arquitectura  # solo los 70 centinelas
@@ -2109,7 +2122,7 @@ consulta está en «Lo siguiente».
 | `migrate-legacy.js` | 101 | Migrador de la base anterior. Simulación por defecto. **Lo único que aún habla con MongoDB** |
 | `generar-iconos.ps1` | 129 | Rehace los iconos de `public/iconos/` desde el dibujo. **No se corre en cada despliegue**: los PNG están commiteados. Es de Windows a propósito —usa `System.Drawing`— para no meter una dependencia con binarios nativos por algo que se hace una vez cada dos años (112) |
 
-### 2.5 `test/` — 718 pruebas rápidas y 232 de navegador
+### 2.5 `test/` — 725 pruebas rápidas y 232 de navegador
 
 `npm test` las corre todas en ~50 s, **sin red y sin tocar ninguna base real**:
 por debajo hay un PostgreSQL 18 compilado a WebAssembly (PGlite), así que es
@@ -24285,6 +24298,185 @@ su escenario es la dirección hacia adelante, que no cambia.
 - El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
 - §Deuda: la marca de «hora tocada a mano» — ⭐ ahora con más razón, porque una
   hora puede haberla movido el sistema.
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
+
+---
+
+### 📌 Entrada 142 — 1 de diciembre de 2026 — Fase 2: la hora que el proveedor atrasa se avisa una vez, y comprobar la migración destapó 13 avisos que iban a salir de golpe
+
+**Objetivo:** la otra mitad de la 141. Cuando el proveedor dice una hora **más
+tarde**, no se puede aplicar —reabriría los pronósticos de un partido ya
+cerrado, entrada 123— así que lo único posible es avisar a quien pueda
+arreglarlo. Marco eligió la **opción (c)** de tres: avisar de todas, pero que el
+mensaje diga cuándo la diferencia huele al fallo de huso del proveedor.
+
+## LA MIGRACIÓN 017, Y POR QUÉ HACE FALTA UNA COLUMNA
+
+Avisar **no cambia ningún dato**, así que la discrepancia sigue ahí en el ciclo
+siguiente — y el ciclo corre **cada minuto**. Sin una marca de «de esto ya te
+avisé», llegaría una notificación y un correo **por minuto** hasta que alguien
+tocara la hora.
+
+⭐ La mitad «hacia atrás» no necesita marca porque aplicar la hora **limpia la
+discrepancia**: no puede repetirse. Esta dirección no tiene esa suerte, porque a
+propósito no toca nada.
+
+⚠️ `fecha_proveedor_avisado_en` se limpia **cuando las horas vuelven a
+coincidir**, y eso es lo que permite que un desacuerdo NUEVO vuelva a avisar. Sin
+esa línea, el primer aviso de un partido sería el único de su vida.
+
+**Comprobada en producción** después de que Marco la corriera, y con control:
+
+```
+fecha_proveedor_avisado_en   timestamp with time zone   ✔
+comentario presente y menciona la 017                   ✔  <- no fue un ALTER a mano
+CONTROL: columna inventada NO aparece                   ✔
+lectura de partidos intacta: 254, 16 con discrepancia   ✔
+```
+
+⭐ **Preguntar por el comentario y no sólo por la columna** es lo que distingue
+«corrió la migración» de «alguien añadió una columna con ese nombre».
+
+## ⛔⛔ Y COMPROBARLA DESTAPÓ UN FALLO QUE HABRÍA SALIDO EL DÍA UNO
+
+Al mirar las discrepancias que ya había en producción:
+
+```
+13 discrepancias viejas, de partidos de NOVIEMBRE ya terminados,
+todas con fecha_proveedor_avisado_en en NULL
+
+➡️  Liverpool vs Man Utd        nuestra 22-nov 10:30   prov 16:30
+➡️  Defensa y Justicia vs Barr  nuestra 21-nov 12:00   prov 18:00
+➡️  Saprissa vs Puntarenas      nuestra 08-nov 16:00   prov 22:00
+```
+
+En cuanto el código se desplegara, **las trece habrían disparado su aviso de
+golpe**: trece notificaciones y trece correos sobre partidos que acabaron hacía
+semanas. Exactamente el ruido que este aviso existe para no ser, el primer día.
+
+⭐ Y no tenía ningún sentido: el aviso **pide una acción** —ir a corregir la
+hora— y en un partido terminado **no hay nada que corregir**, porque los
+pronósticos cerraron hace semanas. Un aviso que no se puede atender es ruido con
+cara de información.
+
+**La guarda:** sólo se avisa de partidos que **todavía no han empezado** según
+NUESTRA hora, que es la que decide el cierre y por tanto la que dice si un
+administrador puede hacer algo. ⚠️ La discrepancia **se sigue anotando** y se ve
+en «Armar jornadas»: **no avisar no es ocultar**.
+
+## ⭐ LA OPCIÓN (c): SE DICE, NO SE SILENCIA
+
+De las 16 discrepancias registradas, **13 son de +6 o +7 horas exactas** — el
+proveedor devolviendo UTC pese a que la llamada pide `America/Costa_Rica`, medido
+en directo el 29 de noviembre.
+
+⛔ **No se silencian**, y es una decisión: un reajuste real de seis horas es
+posible y esconderlo sería esconder justo lo que el aviso existe para contar. Lo
+que se hace es **decirlo**:
+
+```
+En Jornada15: Liverpool vs Man Utd: nosotros 2026-11-22 10:30, el proveedor
+2026-11-22 16:30 (son 6 horas exactas, que suele ser su fallo de huso horario)
+· Juventus vs Napoli: nosotros 2026-11-01 13:45, el proveedor 2026-11-01 16:45.
+Esta hora es MÁS TARDE que la nuestra, así que no se aplica sola: hacerlo
+reabriría los pronósticos de un partido ya cerrado. Revísalo en Armar jornadas.
+```
+
+⭐ El de 6 horas lleva la nota; el de 3 **no**. Hay una prueba que lo fija **en
+los dos sentidos**, porque si la nota saliera siempre volvería a ser ruido con
+otra cara. Y el texto dice «suele ser», no «es»: es una sospecha.
+
+⚠️ Y el mensaje explica **por qué no se aplicó solo**. Sin eso, la pregunta obvia
+es «¿y por qué no lo arreglaste tú?», y la respuesta importa.
+
+## DOS AVISOS DISTINTOS, A PROPÓSITO
+
+| | Qué dice | Qué pide |
+|---|---|---|
+| `anunciarMovimientos` (141) | «moví esta hora» | nada: informa |
+| `anunciarDiscrepancias` (142) | «esto no cuadra» | **que vayas a mirarlo** |
+
+⚠️ Juntarlos en un mensaje haría que el segundo pareciera informativo cuando pide
+una acción.
+
+⛔ **Y si el envío falla, la marca YA está puesta**, así que ese aviso se pierde y
+no se reintenta. Se grita fuerte en el registro por eso. Ponerla después del
+envío tendría el problema simétrico y peor —avisar en bucle si el envío va
+lento— y entre perder un aviso y mandar mil, se prefiere perderlo.
+
+**Archivos modificados:**
+
+| Archivo | Cambio |
+|---|---|
+| `db/migraciones/017-aviso-de-hora-avisado.sql` | **Nueva.** Ya corrida por Marco y verificada |
+| `db/esquema.sql` | La misma columna: el arnés de pruebas aplica este archivo, no las migraciones |
+| `src/sincronizador.js` | El paso que elige de qué avisar; limpiar la marca al coincidir y al aplicar |
+| `src/aviso-hora.js` | `anunciarDiscrepancias`, la nota del huso, y `anunciar` compartido entre los dos avisos |
+| `src/correo.js` | `enviarDiscrepanciaDeHora` |
+| `test/sincronizador.test.js` | Siete pruebas |
+
+**Verificación:**
+
+```
+npm run check               -> válido
+npm test                    -> 725/725   (eran 718)
+CI=true npx playwright test -> 232/232, sin flaky (13,4 min)
+
+tres ciclos seguidos -> avisos [1, 0, 0]
+   ⭐ se avisa UNA vez. [1,1,1] seria un correo por minuto.
+
+mutaciones, cada una rompe SOLO su prueba:
+   quitar la marca de «ya avise»      -> ROJO «el segundo ciclo NO vuelve a avisar»
+   no limpiar la marca al coincidir   -> ROJO «un desacuerdo NUEVO si vuelve a avisar»
+   quitar la guarda del pasado        -> ROJO «no se avisa de un partido que YA SE JUGO»
+   restaurado con cp                  -> 725/725
+```
+
+**Hallazgos nuevos:**
+
+1. ⭐⭐ **Comprobar la migración en producción encontró lo que ninguna prueba
+   habría encontrado.** Las pruebas arrancan con la base vacía; producción tenía
+   **13 discrepancias acumuladas desde septiembre**, y con ellas el estreno
+   habría sido una ráfaga de trece avisos sobre partidos terminados. ⚠️ **Un
+   aviso nuevo hereda todo el pasado que no se limpió**, y eso sólo se ve mirando
+   los datos de verdad.
+2. ⭐ **«No avisar» y «ocultar» son cosas distintas.** La discrepancia de un
+   partido terminado sigue anotada y visible en la pantalla; lo que no sale es el
+   aviso, porque no hay acción posible. Escribirlo así evita que el día que
+   alguien lea el código crea que se pierde información.
+3. ⛔ **Repetí el error de la mutación mal hecha, una hora después de escribirlo
+   como hallazgo.** La primera mutación de la guarda del pasado quitó `$3` del
+   `WHERE` dejando tres parámetros para dos usados: la consulta reventaba y
+   caían **siete** pruebas por el error, no por la guarda. Está en la 141 como
+   hallazgo 4, con estas mismas palabras. ⭐ **Saber una regla no es tenerla
+   presente al actuar**; lo que la habría evitado es mirar el número de fallos
+   antes de creérselo.
+4. ⛔ **Lancé dos corridas de navegador a la vez y la segunda falló por el
+   puerto.** No era una regresión —`3210 is already used`— pero el primer susto
+   fue leerlo como tal. Y al parar la tarea, **el servidor de pruebas sobrevivió**
+   como proceso hijo: hubo que cerrarlo aparte, comprobando antes que era
+   `test/e2e/arrancar.js` y no algo de Marco.
+5. ⭐ **Un verde de código viejo no vale como verde del nuevo.** La primera
+   corrida iba a terminar bien y se descartó a propósito: se lanzó antes de añadir
+   la guarda del pasado. Contarla habría sido contar una comprobación que no
+   comprobó lo que se subía.
+
+**Pendiente / siguiente paso:**
+
+- ⏳ **VER LOS DOS AVISOS FUNCIONAR DE VERDAD.** Ni el movimiento automático
+  (141) ni este aviso (142) se han visto en producción. La próxima jornada con
+  una discrepancia **de un partido por jugarse** los enseñará: si es hacia atrás
+  con margen, se mueve y llega el aviso; si es hacia adelante, llega el de
+  «revísalo». **Sin comprobar en el mundo real.**
+- ⚠️ **Y el primer despliegue no avisará de nada**, a propósito: las 16
+  discrepancias que hay son todas de partidos ya jugados. Eso es lo correcto, no
+  un fallo — conviene recordarlo para no pensar que el aviso no funciona.
+- 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
+  **diciembre** a fin de mes.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano» — con más razón desde la 141, porque
+  una hora puede haberla movido el sistema.
 - Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
   del borrador.
 

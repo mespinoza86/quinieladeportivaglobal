@@ -1,0 +1,66 @@
+-- ===========================================================================
+-- 017 · Marca de «ya avisé de esta discrepancia de hora»
+-- ===========================================================================
+--
+-- El 29 de noviembre de 2026 tres partidos de la Jornada15 estaban guardados
+-- para el DOMINGO y el proveedor los daba el SÁBADO desde el viernes de
+-- madrugada. Se jugaron el sábado, el sistema los cerró bien —al empezar, por
+-- el estado— y **varias personas se quedaron sin poder llenar su quiniela**,
+-- porque la pantalla les decía domingo.
+--
+-- El aviso de la 016 existía y llevaba más de 24 horas puesto. Pero vivía en la
+-- pantalla de «Armar jornadas»: para verlo había que ir a mirar.
+--
+-- La entrada 141 arregló la mitad que se podía arreglar sin preguntar a nadie:
+-- cuando el proveedor ADELANTA la hora y queda margen, se aplica sola. Esta
+-- migración es para la otra mitad.
+--
+-- ===========================================================================
+-- ⛔ POR QUÉ HACE FALTA UNA COLUMNA PARA AVISAR
+-- ===========================================================================
+--
+-- Cuando el proveedor dice una hora MÁS TARDE, no se aplica nunca sola: hacerlo
+-- REABRIRÍA los pronósticos de un partido que ya cerró, que es el fallo que la
+-- entrada 123 evitó con Marco viendo el partido por televisión. Así que ahí lo
+-- único que se puede hacer es avisar a quien pueda arreglarlo.
+--
+-- ⚠️ Y avisar no cambia ningún dato. La discrepancia **sigue ahí** después del
+-- aviso, y el ciclo de sincronización corre **cada minuto**. Sin una marca de
+-- «de esto ya te avisé», llegaría una notificación y un correo por minuto hasta
+-- que alguien tocara la hora. Un aviso así se silencia el primer día, y con él
+-- se pierden los que sí importan.
+--
+-- ⭐ POR QUÉ LA MITAD «HACIA ATRÁS» NO NECESITA ESTA MARCA: al aplicar la hora,
+-- las dos coinciden, así que `fecha_proveedor` se limpia y la discrepancia
+-- desaparece. No puede repetirse. El aviso de «hacia adelante» no tiene esa
+-- suerte, porque a propósito no toca nada.
+--
+-- ===========================================================================
+-- ⚠️ SE AVISA UNA VEZ POR EPISODIO, NO UNA VEZ POR HORA DISTINTA
+-- ===========================================================================
+--
+-- Si el proveedor cambia de una hora equivocada a OTRA hora equivocada, no se
+-- vuelve a avisar: sigue siendo el mismo desacuerdo y el administrador ya sabe
+-- que tiene que ir a mirarlo. Lo que reinicia la cuenta es que las horas
+-- **vuelvan a coincidir** — entonces esta columna se pone a NULL junto con las
+-- otras dos, y un desacuerdo nuevo vuelve a avisar.
+--
+-- ===========================================================================
+-- ⛔ ESTA MIGRACIÓN SE CORRE A MANO, Y EL CÓDIGO NO DEPENDE DE ELLA
+-- ===========================================================================
+--
+-- Las migraciones de este proyecto no tienen ejecutor automático: se pegan en
+-- el editor SQL de Neon con el rol dueño. Eso abre una ventana real en la que
+-- el código nuevo está desplegado y la columna todavía no existe.
+--
+-- El 10 de octubre de 2026 esa ventana tumbó la portada, «Marcadores oficiales»
+-- y las dos clasificaciones a la vez, porque la columna nueva de la 016 se había
+-- metido en un SELECT compartido. Así que el código de esta columna va **dentro
+-- de un SAVEPOINT**: si falta, lo que se pierde es el aviso, nunca la entrada
+-- de los marcadores oficiales, que son el producto.
+
+ALTER TABLE partidos
+  ADD COLUMN IF NOT EXISTS fecha_proveedor_avisado_en timestamptz;
+
+COMMENT ON COLUMN partidos.fecha_proveedor_avisado_en IS
+  'Cuándo se avisó a los administradores de ESTE desacuerdo de hora. NULL = sin avisar. Se limpia cuando las horas vuelven a coincidir, para que un desacuerdo nuevo vuelva a avisar (migración 017).';

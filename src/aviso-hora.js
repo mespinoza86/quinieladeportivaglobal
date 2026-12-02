@@ -32,6 +32,7 @@
 const db = require('./db');
 const notificaciones = require('./notificaciones');
 const permisos = require('./permisos');
+const { parseFechaPartidoCostaRica } = require('./fechas');
 
 /*
  * ⭐ QUIÉN RECIBE EL AVISO SE DEDUCE DEL PERMISO, NO SE ESCRIBE A MANO.
@@ -101,18 +102,91 @@ function redactar(jornadaNombre, movidos) {
   };
 }
 
+/*
+ * ============================================================================
+ * ⚠️ «ESO SON SEIS HORAS, QUE SUELE SER SU FALLO DE HUSO»
+ * ============================================================================
+ *
+ * De las 16 discrepancias registradas entre septiembre y diciembre de 2026,
+ * **13 eran de +6 o +7 horas exactas**. Costa Rica es UTC−6 todo el año, así que
+ * eso es el proveedor devolviendo UTC pese a que la llamada le pide
+ * `timezone=America/Costa_Rica` — se midió en directo el 29 de noviembre.
+ *
+ * ⛔ NO SE SILENCIAN, y es una decisión, no una omisión. Un reajuste real de
+ * seis horas es posible —un partido que pasa de la tarde a la noche— y
+ * esconderlo sería esconder justo lo que este aviso existe para contar.
+ *
+ * ⭐ Lo que se hace es DECIRLO en el mensaje. Marco decide en dos segundos en
+ * vez de en dos minutos, y no se pierde nada. Es la opción que eligió él
+ * teniendo los números delante.
+ *
+ * ⚠️ Y es una SOSPECHA, no un diagnóstico: el texto dice «suele ser», no «es».
+ */
+const HORAS_SOSPECHOSAS_DE_HUSO = [6, 7];
+
+/** Diferencia en horas entre dos `api_date`, o null si no se puede calcular. */
+function diferenciaEnHoras(nuestra, suya) {
+  const a = parseFechaPartidoCostaRica(nuestra);
+  const b = parseFechaPartidoCostaRica(suya);
+  if (!a || !b) return null;
+  return (b.getTime() - a.getTime()) / 3600000;
+}
+
+/**
+ * El texto del aviso de «el proveedor dice otra hora y NO se aplica sola».
+ *
+ * ⭐ Dice qué hay que hacer —mirarlo— porque esta dirección no se arregla sola.
+ * Y dice cuánta diferencia hay, que es el dato con el que se decide.
+ */
+function redactarDiscrepancias(jornadaNombre, discrepancias) {
+  const uno = discrepancias.length === 1;
+
+  const lineas = discrepancias.map(d => {
+    const horas = diferenciaEnHoras(d.nuestra, d.suya);
+    const sospechosa = horas !== null
+      && Number.isInteger(horas)
+      && HORAS_SOSPECHOSAS_DE_HUSO.includes(horas);
+
+    return `${d.equipo1} vs ${d.equipo2}: nosotros ${d.nuestra}, el proveedor `
+      + `${d.suya}`
+      + (sospechosa
+        ? ` (son ${horas} horas exactas, que suele ser su fallo de huso horario)`
+        : '');
+  });
+
+  return {
+    titulo: uno
+      ? 'El proveedor dice otra hora'
+      : `El proveedor dice otra hora en ${discrepancias.length} partidos`,
+    cuerpo: `En ${jornadaNombre}: ${lineas.join(' · ')}. `
+      /*
+       * ⚠️ Hay que explicar por qué NO se aplicó solo, o la pregunta obvia es
+       * «¿y por qué no lo arreglaste tú?» — y la respuesta importa: aplicarla
+       * reabriría los pronósticos de un partido que ya cerró.
+       */
+      + 'Esta hora es MÁS TARDE que la nuestra, así que no se aplica sola: '
+      + 'hacerlo reabriría los pronósticos de un partido ya cerrado. '
+      + 'Revísalo en Armar jornadas y corrígelo si el proveedor tiene razón.',
+    lista: lineas.join(' · ')
+  };
+}
+
 /**
  * Manda el aviso. Nunca lanza: un fallo aquí no puede deshacer una hora que ya
  * está aplicada ni unos marcadores ya escritos.
  *
  * @returns {{notificaciones:number, correos:number, administradores:number}}
  */
-async function anunciarMovimientos(quinielaId, jornadaNombre, movidos, {
+async function anunciar(quinielaId, jornadaNombre, items, {
+  redactor,
+  correoDisponible,
+  clave,
+  queEs,
   enviarPush = null,
   enviarCorreo = null
 } = {}) {
   const cuenta = { notificaciones: 0, correos: 0, administradores: 0 };
-  if (!movidos?.length) return cuenta;
+  if (!items?.length) return cuenta;
 
   const admins = await administradoresDe(quinielaId);
   cuenta.administradores = admins.length;
@@ -120,18 +194,18 @@ async function anunciarMovimientos(quinielaId, jornadaNombre, movidos, {
   if (!admins.length) {
     /*
      * ⚠️ No es un caso imposible: una quiniela puede quedarse sin propietario
-     * activo. Se grita, porque si nadie recibe el aviso de que una hora se
-     * movió sola, el movimiento es invisible — y eso es peor que no moverla.
+     * activo. Se grita, porque si nadie recibe el aviso, el hecho es invisible
+     * — y en el caso del movimiento automático eso es peor que no moverlo.
      */
     console.error(
-      '  ⚠️ se movió la hora de ' + movidos.length + ' partido(s) en "'
+      '  ⚠️ ' + queEs + ' en ' + items.length + ' partido(s) de "'
       + jornadaNombre + '" y la quiniela NO TIENE administradores activos a'
       + ' quien avisar.');
     return cuenta;
   }
 
   const quiniela = await nombreDe(quinielaId);
-  const mensaje = redactar(jornadaNombre, movidos);
+  const mensaje = redactor(jornadaNombre, items);
 
   /* ---------- La notificación ---------- */
 
@@ -149,13 +223,13 @@ async function anunciarMovimientos(quinielaId, jornadaNombre, movidos, {
       });
       cuenta.notificaciones = contador.notificaciones;
     } catch (error) {
-      console.error('  · falló la notificación del cambio de hora:', error.message);
+      console.error('  · falló la notificación de la hora:', error.message);
     }
   }
 
   /* ---------- El correo ---------- */
 
-  const correo = enviarCorreo || cargarCorreo();
+  const correo = enviarCorreo || cargarCorreo(correoDisponible);
   if (correo) {
     for (const admin of admins) {
       if (!admin.correo) continue;
@@ -165,18 +239,48 @@ async function anunciarMovimientos(quinielaId, jornadaNombre, movidos, {
           nombre: admin.nombre || '',
           quiniela,
           jornada: jornadaNombre,
-          movidos,
+          [clave]: items,
           resumen: mensaje.lista
         });
         cuenta.correos += 1;
       } catch (error) {
         /* Uno que falle no puede impedir que los demás reciban el suyo. */
-        console.error('  · no se pudo mandar el correo del cambio de hora:', error.message);
+        console.error('  · no se pudo mandar el correo de la hora:', error.message);
       }
     }
   }
 
   return cuenta;
+}
+
+/**
+ * «Moví la hora de este partido». Informa de algo YA HECHO.
+ */
+async function anunciarMovimientos(quinielaId, jornadaNombre, movidos, opciones = {}) {
+  return anunciar(quinielaId, jornadaNombre, movidos, {
+    redactor: redactar,
+    correoDisponible: 'enviarCambioDeHora',
+    clave: 'movidos',
+    queEs: 'se movió la hora',
+    ...opciones
+  });
+}
+
+/**
+ * «El proveedor dice otra hora y NO la apliqué». Pide una acción.
+ *
+ * ⚠️ Es un aviso distinto del de arriba, no una variante: aquel cuenta algo
+ * hecho y éste pide que alguien mire. Mandarlos en el mismo mensaje haría que
+ * el segundo pareciera informativo.
+ */
+async function anunciarDiscrepancias(quinielaId, jornadaNombre, discrepancias, opciones = {}) {
+  return anunciar(quinielaId, jornadaNombre, discrepancias, {
+    redactor: redactarDiscrepancias,
+    correoDisponible: 'enviarDiscrepanciaDeHora',
+    clave: 'discrepancias',
+    queEs: 'el proveedor dice otra hora',
+    ...opciones
+  });
 }
 
 /*
@@ -191,13 +295,15 @@ function cargarPush() {
   } catch { return null; }
 }
 
-function cargarCorreo() {
+function cargarCorreo(cual) {
   try {
-    return require('./correo').enviarCambioDeHora;
+    return require('./correo')[cual] || null;
   } catch { return null; }
 }
 
 module.exports = {
   CAPACIDAD_QUE_ARREGLA_HORAS,
-  administradoresDe, redactar, anunciarMovimientos
+  HORAS_SOSPECHOSAS_DE_HUSO,
+  administradoresDe, redactar, redactarDiscrepancias,
+  anunciarMovimientos, anunciarDiscrepancias
 };

@@ -25,6 +25,7 @@ const jornadas = require('../src/jornadas');
 const fixtures = require('../src/fixtures');
 const cerrojos = require('../src/cerrojos');
 const sinc = require('../src/sincronizador');
+const avisoHora = require('../src/aviso-hora');
 const oficiales = require('../src/oficiales');
 const pronosticos = require('../src/pronosticos');
 const ranking = require('../src/ranking');
@@ -1349,4 +1350,223 @@ test('al mover la hora se rearman los avisos, para que no lleguen tarde', async 
   assert.equal(fila.avisado_en, null, 'el aviso previo se rearma');
   assert.equal(fila.notificado_en, null, 'y la notificación de los 15 minutos también');
   assert.equal(fila.compartido_en, null, 'y el aviso de compartir');
+});
+
+/*
+ * ============================================================================
+ * ⛔ LA OTRA DIRECCIÓN: SE AVISA, UNA VEZ, Y NO SE APLICA
+ * ============================================================================
+ *
+ * Cuando el proveedor dice una hora MÁS TARDE no se aplica nunca sola —
+ * reabriría los pronósticos de un partido ya cerrado, que es el fallo de la
+ * entrada 123. Lo único que se puede hacer es avisar.
+ *
+ * ⚠️ Y avisar no cambia nada, así que la discrepancia sigue ahí en el ciclo
+ * siguiente, y el ciclo corre CADA MINUTO. La marca de la migración 017 es lo
+ * único que impide una notificación y un correo por minuto.
+ *
+ * ⛔ LA PRUEBA QUE MÁS IMPORTA DE ESTE BLOQUE es la segunda: que el segundo
+ * ciclo NO vuelva a avisar. Sin ella, el aviso nace roto de una forma que sólo
+ * se nota cuando a alguien le llegan mil correos.
+ */
+
+/* Recoge los avisos en vez de mandarlos: las pruebas no salen a la red. */
+function espia() {
+  const push = [];
+  const correos = [];
+  return {
+    push, correos,
+    opciones: {
+      enviarPush: async ({ mensaje }) => { push.push(mensaje); return { ok: true }; },
+      enviarCorreo: async datos => { correos.push(datos); }
+    }
+  };
+}
+
+/* Un ciclo que devuelve lo que diga el proveedor, y deja ver las discrepancias. */
+async function cicloConHora(dia, hora) {
+  return sinc.ejecutarCiclo({
+    consultar: async () => eventoConHora(dia, hora),
+    reescribirJornada: sinc.reescribirJornadaDesdeCache
+  });
+}
+
+test('⭐ el proveedor dice una hora MÁS TARDE: no se aplica, y se marca para avisar', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: '2099-06-01 10:00' })]);
+
+  await cicloConHora('2099-06-01', '16:00');
+
+  /* Recién detectada: ni se aplica ni se avisa. */
+  let fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.api_date, '2099-06-01 10:00');
+
+  let marca = await db.enQuiniela(q.id, async c => {
+    const { rows } = await c.query(
+      'SELECT fecha_proveedor_avisado_en FROM partidos LIMIT 1');
+    return rows[0].fecha_proveedor_avisado_en;
+  });
+  assert.equal(marca, null, 'una lectura suelta no avisa');
+
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await cicloConHora('2099-06-01', '16:00');
+
+  fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.api_date, '2099-06-01 10:00',
+    '⛔ la hora NUESTRA no se toca: aplicarla reabriría pronósticos');
+  assert.equal(fila.fecha_proveedor, '2099-06-01 16:00', 'y sigue anotada');
+
+  marca = await db.enQuiniela(q.id, async c => {
+    const { rows } = await c.query(
+      'SELECT fecha_proveedor_avisado_en FROM partidos LIMIT 1');
+    return rows[0].fecha_proveedor_avisado_en;
+  });
+  assert.ok(marca, '⭐ y queda marcado que ya se avisó');
+});
+
+test('⛔ LO QUE MÁS IMPORTA: el segundo ciclo NO vuelve a avisar', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: '2099-06-01 10:00' })]);
+
+  await cicloConHora('2099-06-01', '16:00');
+  await envejecerDiscrepancia(q.id, 3);
+
+  /*
+   * Se cuenta cuántas veces sale el aviso en tres ciclos seguidos. Sin la marca
+   * saldría en los tres — y en producción, uno por minuto para siempre.
+   */
+  const vistos = [];
+  for (let i = 0; i < 3; i++) {
+    await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+    const r = await sinc.reescribirJornadaDesdeCache(q.id, 'J1');
+    vistos.push(r.discrepanciasNuevas?.length || 0);
+  }
+
+  assert.deepEqual(vistos, [1, 0, 0],
+    '⛔ se avisa UNA vez. [1,1,1] sería un correo por minuto hasta que alguien lo arregle');
+});
+
+test('⭐ si las horas vuelven a coincidir, un desacuerdo NUEVO sí vuelve a avisar', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: '2099-06-01 10:00' })]);
+
+  await cicloConHora('2099-06-01', '16:00');
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  const primero = await sinc.reescribirJornadaDesdeCache(q.id, 'J1');
+  assert.equal(primero.discrepanciasNuevas.length, 1, 'avisó la primera vez');
+
+  /* El proveedor se corrige: las horas coinciden y la marca se limpia. */
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await cicloConHora('2099-06-01', '10:00');
+
+  const limpio = await horaGuardada(q.id, 'J1');
+  assert.equal(limpio.fecha_proveedor, null, 'el aviso se retira solo');
+
+  /* Y vuelve a discrepar: es un episodio NUEVO. */
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  await cicloConHora('2099-06-01', '18:00');
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  const segundo = await sinc.reescribirJornadaDesdeCache(q.id, 'J1');
+
+  assert.equal(segundo.discrepanciasNuevas.length, 1,
+    '⭐ un desacuerdo nuevo vuelve a avisar: la marca se limpió al coincidir');
+});
+
+test('la dirección hacia ATRÁS no pasa por este aviso: se aplica y punto', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: '2099-06-02 15:00' })]);
+
+  await cicloConHora('2099-06-01', '17:00');
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  const r = await sinc.reescribirJornadaDesdeCache(q.id, 'J1');
+
+  assert.equal(r.movidos.length, 1, 'se movió');
+  assert.equal(r.discrepanciasNuevas.length, 0,
+    'y NO se avisa de discrepancia: ya no hay ninguna que mirar');
+});
+
+test('⭐ el mensaje dice cuándo son 6 horas exactas, que suele ser el huso', () => {
+  const m = avisoHora.redactarDiscrepancias('J1', [
+    { equipo1: 'A', equipo2: 'B', nuestra: '2026-11-22 10:30', suya: '2026-11-22 16:30' }
+  ]);
+  assert.match(m.cuerpo, /6 horas exactas/, 'la nota del huso sale');
+  assert.match(m.cuerpo, /huso horario/);
+
+  /*
+   * ⚠️ Y NO sale cuando no toca: si la nota apareciera siempre, dejaría de
+   * informar y pasaría a ser ruido con otra cara.
+   */
+  const otro = avisoHora.redactarDiscrepancias('J1', [
+    { equipo1: 'A', equipo2: 'B', nuestra: '2026-11-01 13:45', suya: '2026-11-01 16:45' }
+  ]);
+  assert.doesNotMatch(otro.cuerpo, /huso horario/,
+    'tres horas no son el fallo de huso, así que no se insinúa');
+});
+
+test('el aviso llega a TODOS los que pueden escribir jornadas, no sólo al propietario', async () => {
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: '2099-06-01 10:00' })]);
+
+  await cicloConHora('2099-06-01', '16:00');
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  const r = await sinc.reescribirJornadaDesdeCache(q.id, 'J1');
+
+  const ojo = espia();
+  const cuenta = await avisoHora.anunciarDiscrepancias(
+    q.id, 'J1', r.discrepanciasNuevas, ojo.opciones);
+
+  assert.equal(cuenta.administradores, 1, 'el propietario de esta quiniela de prueba');
+  assert.equal(ojo.correos.length, 1, 'y recibe su correo');
+  assert.match(ojo.correos[0].resumen, /el proveedor/, 'con el resumen dentro');
+
+  /*
+   * ⭐ El CONTROL de que los roles no están escritos a mano: la lista sale de
+   * la capacidad, así que tiene que incluir los tres roles que pueden escribir
+   * jornadas. Con una lista a mano se olvidó `admin`, y el centinela lo cazó.
+   */
+  const permisos = require('../src/permisos');
+  assert.deepEqual(
+    [...permisos.rolesCon('jornadas.escribir')].sort(),
+    ['admin', 'admin_jornadas', 'propietario'],
+    'si esto cambia, el aviso cambia con él sin tocar aviso-hora.js');
+});
+
+test('⛔ no se avisa de un partido que YA SE JUGÓ, aunque nunca se avisara', async () => {
+  /*
+   * ESTO SALIÓ DE COMPROBAR LA MIGRACIÓN EN PRODUCCIÓN, el 1 de diciembre de
+   * 2026. Había **13 discrepancias viejas** de partidos de noviembre ya
+   * terminados, todas con `fecha_proveedor_avisado_en` en NULL. Sin la guarda,
+   * el primer despliegue habría mandado trece avisos de golpe sobre partidos que
+   * acabaron hacía semanas.
+   *
+   * ⭐ Y el aviso pide una acción: ir a corregir la hora. En un partido
+   * terminado no hay nada que corregir — los pronósticos cerraron hace semanas.
+   * Un aviso que no se puede atender es ruido con cara de información.
+   */
+  const q = await quinielaNueva();
+  await jornadas.guardar(q.id, 'J1',
+    [partido('A', 'B', { apiFixtureId: '111', apiDate: '2020-01-01 10:00' })]);
+
+  await cicloConHora('2020-01-01', '16:00');
+  await envejecerDiscrepancia(q.id, 3);
+  await db.consulta('UPDATE fixtures SET proxima_consulta = NULL');
+  const r = await sinc.reescribirJornadaDesdeCache(q.id, 'J1');
+
+  assert.equal(r.discrepanciasNuevas.length, 0,
+    '⛔ un partido de 2020 no genera aviso: no hay nada que ir a arreglar');
+
+  /* El CONTROL: la discrepancia SÍ se anota, para que se vea en la pantalla. */
+  const fila = await horaGuardada(q.id, 'J1');
+  assert.equal(fila.fecha_proveedor, '2020-01-01 16:00',
+    'pero queda anotada: no avisar no es ocultar');
 });

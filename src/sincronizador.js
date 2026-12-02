@@ -457,6 +457,13 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
      */
     const movidos = [];
 
+    /*
+     * Las discrepancias «hacia adelante» de las que todavía NO se ha avisado.
+     * Como esa dirección no cambia nada, hace falta la marca de la migración 017
+     * para no avisar cada minuto.
+     */
+    const discrepanciasNuevas = [];
+
     for (const partido of partidos) {
       const evento = cache.get(claves.get(partido.id))?.evento || null;
       const previo = anteriores.get(partido.id);
@@ -617,8 +624,18 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
        */
       if (sinDiscrepancia.length) {
         await c.query(
+          /*
+           * ⭐ `fecha_proveedor_avisado_en` TAMBIÉN se limpia aquí, y es lo que
+           * hace que un desacuerdo NUEVO vuelva a avisar. Sin esta línea, el
+           * primer aviso de un partido sería el único de su vida: si el
+           * proveedor se corrige y mañana vuelve a discrepar, la marca seguiría
+           * puesta y nadie se enteraría. Un aviso que sólo funciona una vez es
+           * peor que ninguno, porque se cuenta como si funcionara.
+           */
           `UPDATE partidos
-              SET fecha_proveedor = NULL, fecha_proveedor_desde = NULL
+              SET fecha_proveedor = NULL,
+                  fecha_proveedor_desde = NULL,
+                  fecha_proveedor_avisado_en = NULL
             WHERE id = ANY($1::uuid[]) AND fecha_proveedor IS NOT NULL`,
           [sinDiscrepancia]);
       }
@@ -756,6 +773,7 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
               SET api_date = fecha_proveedor,
                   fecha_proveedor = NULL,
                   fecha_proveedor_desde = NULL,
+                  fecha_proveedor_avisado_en = NULL,
                   compartido_en = NULL,
                   avisado_en = NULL,
                   notificado_en = NULL
@@ -773,6 +791,74 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
         movidos.push(...candidatos.map(c => ({
           equipo1: c.equipo1, equipo2: c.equipo2,
           vieja: c.api_date, nueva: c.fecha_proveedor
+        })));
+      }
+
+      /*
+       * ==========================================================================
+       * ⛔ Y LA OTRA MITAD: CUANDO EL PROVEEDOR LA ATRASA, SÓLO SE AVISA
+       * ==========================================================================
+       *
+       * Esta dirección NO se aplica nunca sola, y el motivo sigue siendo el de
+       * la entrada 123: reabriría los pronósticos de un partido ya cerrado. Lo
+       * único que se puede hacer es decírselo a quien pueda arreglarlo.
+       *
+       * ⚠️ PERO AVISAR NO CAMBIA NADA, así que la discrepancia sigue aquí en el
+       * ciclo siguiente — y el ciclo corre cada minuto. Sin la marca de la
+       * migración 017, esto mandaría una notificación y un correo POR MINUTO
+       * hasta que alguien tocara la hora. Un aviso así se silencia el primer
+       * día, y con él se pierden los que importan.
+       *
+       * ⭐ Se avisa UNA VEZ POR EPISODIO. Si el proveedor cambia de una hora
+       * equivocada a otra, no se repite: es el mismo desacuerdo y el
+       * administrador ya sabe que tiene que mirarlo. Lo que reinicia la cuenta
+       * es que las horas vuelvan a coincidir, y entonces la marca se limpia con
+       * las otras dos.
+       */
+      const { rows: porAvisar } = await c.query(
+        /*
+         * `SELECT *` por lo mismo que arriba: nombrar columnas de las
+         * migraciones 016 y 017 en un SELECT explícito es lo que tumbó media
+         * aplicación en octubre, y hay un centinela que lo prohíbe.
+         */
+        `SELECT *
+           FROM partidos
+          WHERE jornada_id = $1
+            AND fecha_proveedor IS NOT NULL
+            AND fecha_proveedor > api_date
+            AND fecha_proveedor_desde <= $2
+            AND fecha_proveedor_avisado_en IS NULL
+            /*
+             * ⛔ Y EL PARTIDO TIENE QUE ESTAR TODAVÍA POR JUGARSE.
+             *
+             * Esto se descubrió comprobando la migración en producción, el 1 de
+             * diciembre de 2026: había **13 discrepancias viejas acumuladas**,
+             * de partidos de noviembre ya terminados, todas sin avisar. Sin esta
+             * línea, el primer despliegue habría mandado una ráfaga de trece
+             * avisos sobre partidos que acabaron hacía semanas — justo el ruido
+             * que este aviso existe para no ser, el día uno.
+             *
+             * ⭐ Y además no tendría sentido: el aviso pide una acción —ir a
+             * corregir la hora— y en un partido terminado no hay nada que
+             * corregir, porque los pronósticos cerraron hace semanas. Un aviso
+             * que no se puede atender es ruido con cara de información.
+             *
+             * ⚠️ Se compara con NUESTRA hora, no con la del proveedor: es la que
+             * decide el cierre, y por tanto la que dice si un administrador
+             * todavía puede hacer algo.
+             */
+            AND api_date > $3`,
+        [jornadaId, desdeMaximo, comoApiDate(ahora)]);
+
+      if (porAvisar.length) {
+        await c.query(
+          `UPDATE partidos SET fecha_proveedor_avisado_en = $2
+            WHERE id = ANY($1::uuid[])`,
+          [porAvisar.map(p => p.id), ahora]);
+
+        discrepanciasNuevas.push(...porAvisar.map(p => ({
+          equipo1: p.equipo1, equipo2: p.equipo2,
+          nuestra: p.api_date, suya: p.fecha_proveedor
         })));
       }
 
@@ -821,7 +907,10 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
     const algoTermino = [...nuevos.entries()].some(([id, o]) =>
       o.estado === 'TC' && anteriores.get(id)?.estado !== 'TC');
 
-    return { ok: true, escritos: filas.length, cambiaronPuntos, algoTermino, movidos };
+    return {
+      ok: true, escritos: filas.length, cambiaronPuntos, algoTermino,
+      movidos, discrepanciasNuevas
+    };
   });
 
   /*
@@ -855,6 +944,30 @@ async function reescribirJornadaDesdeCache(quinielaId, jornadaNombre, { ahora = 
           '  · no se pudo avisar del cambio de hora en "' + jornadaNombre + '": '
           + error.message
           + '\n    ⚠️ La hora SÍ se movió; lo que falló es el aviso.');
+      });
+  }
+
+  /*
+   * ⚠️ Y el aviso de la dirección que NO se aplica. Va aparte del de arriba a
+   * propósito: son dos hechos distintos —«moví esto» y «esto no cuadra y lo
+   * tienes que mirar tú»— y juntarlos en un mensaje haría que el segundo
+   * pareciera informativo cuando pide una acción.
+   *
+   * ⛔ Si esto falla, la marca de «ya avisé» YA ESTÁ PUESTA, así que no se
+   * reintentará: el aviso de ese episodio se pierde. Se grita fuerte por eso.
+   * Ponerla después del envío tendría el problema simétrico y peor —avisar en
+   * bucle si el envío va lento— y entre perder un aviso y mandar mil, se
+   * prefiere perderlo.
+   */
+  if (resultado.ok && resultado.discrepanciasNuevas?.length) {
+    require('./aviso-hora')
+      .anunciarDiscrepancias(quinielaId, jornadaNombre, resultado.discrepanciasNuevas)
+      .catch(error => {
+        console.error(
+          '  · no se pudo avisar de la hora que no cuadra en "' + jornadaNombre + '": '
+          + error.message
+          + '\n    ⚠️ Y la marca de «ya avisé» quedó puesta, así que ESTE aviso'
+          + ' no se reintenta. La discrepancia sigue visible en Armar jornadas.');
       });
   }
 

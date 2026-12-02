@@ -293,8 +293,52 @@ async function enviarCambioDeHora({ para, nombre, quiniela, jornada, movidos, re
   });
 }
 
+/**
+ * «El proveedor dice otra hora, y NO la apliqué», a los administradores.
+ *
+ * ⚠️ A diferencia de `enviarCambioDeHora`, esto PIDE UNA ACCIÓN. El texto tiene
+ * que decir las tres cosas: qué no cuadra, por qué no se arregló solo, y qué
+ * hacer. Sin la segunda, la pregunta obvia es «¿y por qué no lo hiciste tú?».
+ *
+ * ⭐ Y el resumen puede traer ya la nota de «son 6 horas exactas, que suele ser
+ * su fallo de huso». Eso lo decide `aviso-hora.redactarDiscrepancias`, para que
+ * la notificación y el correo digan lo MISMO.
+ */
+async function enviarDiscrepanciaDeHora({ para, nombre, quiniela, jornada, discrepancias, resumen, url }) {
+  const uno = discrepancias?.length === 1;
+
+  const { texto, html } = plantilla({
+    titulo: uno
+      ? 'El proveedor dice otra hora en un partido'
+      : 'El proveedor dice otra hora en varios partidos',
+    saludo: nombre ? `Hola ${nombre}:` : 'Hola:',
+    parrafo: `En «${quiniela}», ${jornada}: ${resumen}. `
+      + 'Esta hora es MÁS TARDE que la nuestra, así que **no se aplica sola**: '
+      + 'hacerlo reabriría los pronósticos de un partido que ya cerró. '
+      + 'Revísalo en Armar jornadas y corrígelo si el proveedor tiene razón.',
+    boton: 'Abrir Armar jornadas',
+    url: url || '',
+    /*
+     * ⚠️ Avisar de que este correo no se repite. Si alguien lo deja «para
+     * luego» creyendo que mañana llegará otro, no llegará: se avisa una vez por
+     * desacuerdo, para no mandar uno por minuto.
+     */
+    pie: 'De este desacuerdo sólo se avisa una vez. El aviso sigue visible en '
+      + 'Armar jornadas hasta que se resuelva.'
+  });
+
+  await enviar({
+    para,
+    asunto: uno
+      ? `Revisa una hora en ${jornada} — ${quiniela}`
+      : `Revisa ${discrepancias.length} horas en ${jornada} — ${quiniela}`,
+    texto,
+    html
+  });
+}
+
 module.exports = {
-  enviarCambioDeHora,
+  enviarCambioDeHora, enviarDiscrepanciaDeHora,
   TRANSPORTE, bandeja,
   escapar, plantilla, intentar,
   enviarVerificacion, enviarRestablecer, enviarAvisoDeCompartir
