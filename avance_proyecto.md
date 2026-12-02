@@ -12,7 +12,7 @@
 
 ---
 
-## 🔖 PUNTO DE PARTIDA — última actualización: 29 de noviembre de 2026
+## 🔖 PUNTO DE PARTIDA — última actualización: 1 de diciembre de 2026
 
 > **Lee esto primero al retomar.** Resume dónde quedó todo y qué hacer a
 > continuación. El detalle de cada paso está en la bitácora (§19).
@@ -88,7 +88,7 @@ entradas de bitácora (040 a 052).
 | Base en Neon | ✅ **Las 16 migraciones corridas.** La 016 el 10 de octubre de 2026; desde entonces el esquema no se ha tocado |
 | Producción | ⚠️ **Hay que jalar desde Render.** En GitHub está todo; producción se queda donde se jaló la última vez — mira la fila de Producción del PUNTO DE PARTIDA, que es la que se mantiene al día. En uso, con cuentas y quinielas de verdad |
 | Tráfico a Neon | ✅ **~0,6 GB/mes** de 500, medido. Era 20,4 GB a principios de septiembre. ⚠️ **No es lo que se cobra** |
-| ✅ Cómputo en Neon | **Era el 100% del recibo**: ~197 CU-hrs/mes a $0,106 → ~$21/mes, casi todo encendido sin nada que hacer. **Arreglado** con la **tregua** (129) más la sonda de salud en `/healthz` (131); confirmado el 28-nov que el cómputo se duerme y despierta en el minuto calculado (132). ⭐ **Estimación con 97 días de historia real: 45 CU-hrs/mes (~$4,78)**, de 100 que da el plan gratuito — 63 de 97 días tienen partidos, media de **6,0 h despierto por día natural** (135). ⚠️ Es un **suelo**: no cuenta el tráfico de los usuarios. Y la cifra de verdad sólo la da la página de uso de Neon, en **diciembre** |
+| ✅ Cómputo en Neon | ⭐ **Comprobado otra vez el 1 de diciembre**: arrancó ese mismo día, y el ritmo sostenido es **4 escrituras/min —sólo el cerrojo—** contra las 34 constantes de antes. **Era el 100% del recibo**: ~197 CU-hrs/mes a $0,106 → ~$21/mes, casi todo encendido sin nada que hacer. **Arreglado** con la **tregua** (129) más la sonda de salud en `/healthz` (131); confirmado el 28-nov que el cómputo se duerme y despierta en el minuto calculado (132). ⭐ **Estimación con 97 días de historia real: 45 CU-hrs/mes (~$4,78)**, de 100 que da el plan gratuito — 63 de 97 días tienen partidos, media de **6,0 h despierto por día natural** (135). ⚠️ Es un **suelo**: no cuenta el tráfico de los usuarios. Y la cifra de verdad sólo la da la página de uso de Neon, en **diciembre** |
 | ⚠️ Lo que puede morder | **Un día de eliminatorias deja el cómputo despierto casi entero**: el 29-nov, 8 partidos → 19,3 h; el 21-nov, 11 partidos → 16,3 h. Una semana así seguida son ~105 CU-hrs/mes de ritmo, y **ahí el plan gratuito se queda corto** — y pasarse de 100 **suspende el cómputo hasta el mes siguiente**, que es la aplicación caída (135) |
 | Tráfico a Neon | ✅ **~0,6 GB/mes de 500.** Se arregló en septiembre —venía de 20,4 GB— y ahí quedó. ⭐ **Nunca fue lo que se cobraba**, y por eso arreglarlo no movió la factura: ver la fila del cómputo |
 | Disco en Neon | **13 MB**, medido el 28 de noviembre de 2026 (de 500 GB en Launch, de 0,5 GB en Free). No es un límite que preocupe. ⭐ Y la base **cabe en memoria**: 99,73% de aciertos de caché, cero archivos temporales, cero deadlocks (133) |
@@ -619,7 +619,7 @@ documento.
 **Lo primero, siempre:** `git branch --show-current` (debe decir `main`),
 `git log --oneline -3`, `git status` y `npm test`.
 
-#### 📍 Dónde quedó todo el 29 de noviembre de 2026
+#### 📍 Dónde quedó todo el 1 de diciembre de 2026
 
 | | |
 |---|---|
@@ -634,7 +634,7 @@ documento.
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -23895,6 +23895,159 @@ el proveedor      preguntado en directo: match_status "" y marcador "" - ""
   mañana, cargarlos a mano. Si aparecen, no hay que hacer nada.
 - 📌 Sigue en pie: purgar `costarica` (34633b8d), y la cifra de CU-hrs de
   **diciembre** en Neon.
+- El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
+- §Deuda: la marca de «hora tocada a mano».
+- Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
+  del borrador.
+
+---
+
+### 📌 Entrada 140 — 1 de diciembre de 2026 — Estado de la base y de Neon: todo en su sitio, y el proveedor volvió a hacer lo mismo
+
+**Objetivo:** Marco: *«parece q ya funciona, revisa cómo estamos con lo de la base
+de datos y el tráfico en neon»*.
+
+## ⭐ LOS DOS PARTIDOS ATASCADOS SE ARREGLARON SOLOS
+
+Tal como decía la entrada 123, y sin que nadie tocara nada:
+
+```
+Guadalajara Chivas vs Pachuca   TC  Finished  4-1   recogido el 30-nov 05:07
+Cruz Azul vs Club León          TC  Finished  2-2   recogido el 30-nov 00:35
+```
+
+El proveedor los publicó unas horas después y el sincronizador los cogió en su
+siguiente pasada. ⭐ **La decisión de no inventar nada y seguir preguntando es lo
+que hizo que esto se resolviera sin intervención.**
+
+## ⚠️ Y VUELVE A PASAR AHORA MISMO, CON OTRO PARTIDO
+
+```
+1-dic 18:00  Boca Juniors vs Platense   PROGRAMADO   match_status: (vacío)
+```
+
+A las 20:45 ya debió jugarse, y el proveedor sigue sin dar estado ni marcador.
+**Es el tercer caso en tres días**, con tres ligas distintas. Por los dos
+anteriores, lo esperable es que aparezca en unas horas.
+
+⭐ Eso convierte lo de la 123 de «un incidente» en **un comportamiento habitual
+del proveedor**, y conviene decirlo así: no es una avería que investigar cada
+vez, es cómo se porta.
+
+## EL CÓMPUTO SE SIGUE DURMIENDO
+
+```
+arrancó hoy 1-dic a las 15:52 CR · lleva 4 h 53 min encendido
+
+REFERENCIAS
+  15-nov  ->  21 días SIN una suspensión (congelado desde el 25 de octubre)
+  28-nov  ->  arranque del mismo día   ✔ ya se duerme
+   1-dic  ->  arranque del mismo día   ✔ sigue
+```
+
+## ⚠️ Y UNA CIFRA MÍA MAL LEÍDA, CORREGIDA EN EL MISMO RATO
+
+La primera medición dio **27,5 transacciones/min y 21 escrituras/min**, y eso
+asustaba: el siguiente partido era al día siguiente. Pero `pg_stat_database` en
+una ventana de dos minutos no dice **qué** se escribe. Desglosado por tabla:
+
+```
+en 90 segundos:
+   job_locks                        6
+   fixtures                         0
+   resultados_oficiales_partidos    0
+   partidos                         0
+   TOTAL                            6   ->  4,0/min
+```
+
+⭐ **Lo único que se escribe es el cerrojo**, y sólo porque la ventana de
+Boca-Platense está abierta. Las 21/min de la primera lectura eran una ventana que
+pilló un ciclo completo —cuando el proveedor sí devuelve algo que guardar—. El
+ritmo sostenido con un partido pendiente es **4 escrituras/min**, contra las **34
+constantes de día y de noche** de antes de la tregua.
+
+⚠️ Dos medidas del mismo minuto pueden dar 21 y 4 sin que ninguna mienta: una
+cuenta el total y la otra dice de dónde sale. **Para decidir si un número está
+mal hay que saber qué lo compone.**
+
+## LA BASE
+
+```
+disco               13 MB      (igual que el 28 de noviembre)
+fixtures            287
+quinielas activas   2
+deadlocks           0          ✔
+archivos temporales 0          ✔
+caché de bloques    99,69%
+```
+
+## LO QUE SIGUE PENDIENTE, Y ES DE MARCO
+
+```
+zombis              1   ⚠️
+```
+
+Sigue siendo **Zeledon vs Liberia** del 14 de octubre, de `costarica`
+(34633b8d) — la quiniela que se marcó como borrada **sin purgar** (134). Ahora
+además se le ve el estado crudo: `Not Started`. Su consulta vencida es del 29 de
+noviembre, así que la tregua ya lo ignora y no cuesta nada más; purgar
+`costarica` lo quita de raíz.
+
+## ⛔ LO QUE NO SE PUEDE CONTESTAR TODAVÍA: LA FACTURA
+
+Diciembre acaba de empezar —es el día 1— así que **no hay ninguna cifra de
+CU-hrs que leer**, y la de noviembre no sirve: mezcla tres regímenes (sin
+tregua, con tregua pero despertada por la sonda de salud, y bien). Además esa
+cifra **sólo la ve Marco** en la página de uso de Neon.
+
+⭐ La estimación con 97 días de historia sigue siendo **45 CU-hrs/mes (~$4,78)**,
+y el comportamiento medido hoy la respalda. Pero es una estimación: **el número
+lo da Neon a fin de mes.**
+
+**Archivos modificados:** ninguno. Esto es una comprobación.
+
+**Verificación:**
+
+```
+todo contra PRODUCCIÓN, 1-dic 20:45 CR, SOLO LECTURA
+
+pg_postmaster_start_time()  -> 1-dic 15:52, encendido 4 h 53 min
+los dos atascados del 29    -> TC/Finished, 4-1 y 2-2
+Jornada15                   -> 24 partidos, 19 terminados, 4 por jugar, 1 atascado
+ritmo por tabla, 90 s       -> job_locks 6, el resto 0  (4,0/min)
+disco                       -> 13 MB
+salud                       -> 0 deadlocks, 0 temp files, 99,69% caché
+zombis                      -> 1 (de costarica, ya borrada, sin purgar)
+```
+
+**Hallazgos nuevos:**
+
+1. ⭐ **El proveedor dejando un partido sin estado durante horas no es un
+   incidente: es su forma de portarse.** Tres casos en tres días, en tres ligas.
+   La bitácora puede dejar de tratarlo como algo a diagnosticar y pasar a
+   describirlo como lo normal — con la vuelta atrás conocida (esperar, o cargar
+   a mano).
+2. ⚠️ **Dos medidas del mismo minuto pueden dar 21 y 4 sin que ninguna mienta.**
+   `pg_stat_database` da el total; `pg_stat_user_tables` dice de dónde sale. Me
+   alarmé con la primera y la segunda lo explicó. **Antes de decidir que un
+   número está mal, saber qué lo compone.**
+3. ⭐ **Una medición en ventana corta de un proceso a ráfagas no es el ritmo.**
+   El ciclo escribe mucho cuando hay algo que guardar y casi nada cuando no, así
+   que dos minutos cualesquiera pueden caer en una cosa o en la otra.
+4. ⚠️ **«Ya funciona» no cierra lo que había pendiente.** Los dos partidos se
+   arreglaron, y en la misma mirada aparece un tercero igual y el zombi de
+   `costarica` sigue ahí. Comprobar el estado completo y no sólo lo que el
+   usuario preguntó.
+
+**Pendiente / siguiente paso:**
+
+- ⏳ **Boca Juniors vs Platense (1-dic 18:00).** Si mañana sigue sin marcador,
+  cargarlo a mano. Por los dos anteriores, lo normal es que aparezca solo.
+- 📌 **DECISIÓN DE MARCO: purgar `costarica` (34633b8d)**, que quitaría el único
+  zombi que queda.
+- 📌 **La cifra de CU-hrs de diciembre**, a fin de mes, en la página de uso de
+  Neon. Es lo único que cierra la pregunta de la factura y lo único que decide
+  si conviene el plan gratuito.
 - El pestillo **sigue sin verse decir «no»** (125): **Club América vs Tijuana**.
 - §Deuda: la marca de «hora tocada a mano».
 - Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
