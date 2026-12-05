@@ -12,7 +12,7 @@
 
 ---
 
-## 🔖 PUNTO DE PARTIDA — última actualización: 1 de diciembre de 2026
+## 🔖 PUNTO DE PARTIDA — última actualización: 4 de diciembre de 2026
 
 > **Lee esto primero al retomar.** Resume dónde quedó todo y qué hacer a
 > continuación. El detalle de cada paso está en la bitácora (§19).
@@ -619,22 +619,24 @@ documento.
 **Lo primero, siempre:** `git branch --show-current` (debe decir `main`),
 `git log --oneline -3`, `git status` y `npm test`.
 
-#### 📍 Dónde quedó todo el 1 de diciembre de 2026
+#### 📍 Dónde quedó todo el 4 de diciembre de 2026
 
 | | |
 |---|---|
 | Último commit | **Míralo con `git log --oneline -5`.** Esta fila no puede decirlo: el commit que escribe la bitácora no puede nombrarse a sí mismo, así que cualquier hash escrito aquí va uno por detrás. Lo último que se hizo fue la **Entrada 128** |
 | Árbol | ✅ Limpio y **todo empujado**. Compruébalo con `git log origin/main..main`: si sale algo, hay commits sin empujar. ⚠️ **`conversacion.md` y `conversion.md` están en la carpeta a propósito y FUERA del repositorio**, sin `.gitignore` que lo impida: se excluyen a mano. Cuál es el bueno y por qué, en §DECISIONES QUE ESPERAN A MARCO |
-| Producción | ✅ **AL DÍA, comprobado el 15 de noviembre de 2026.** Marco jaló la noche del 14. Marcas servidas, dos lecturas iguales y CONTROL en cero: `horaPartido` ×5 (121), `usarFechaProveedor` ×2 (124), `reabrirConfirmado` ×2 (125), `interrumpido` ×1 (127), `partidoId` ×2 y `bloqueado` ×19 (128). Y la **129**, que no toca ningún archivo servido, por `tiempoActivoSegundos` de `/readyz`: **37288** —10,4 h— o sea el arranque de esa noche |
+| Producción | ⛔ **Comprobado el 4 de diciembre de 2026, y el resultado es «NO SE SABE de qué commit es el despliegue» — que es lo primero al retomar.** Lo que SÍ se midió ese día: `/readyz` responde, la base conecta, el correo sale por brevo, y las 725+232 pruebas en verde. `/readyz` daba `tiempoActivoSegundos` **215562** —59,9 h, o sea arranque la noche del 1 de diciembre, DESPUÉS de empujar `b681c75`—, lo cual es **compatible** con que jalara, pero **un reinicio no es un despliegue**. ⛔ Y aquí **no hay marca que buscar**: los tres commits pendientes (`6c57d0c`, `c29fc62`, `b681c75`) viven enteros en `src/` y `db/`, así que ningún archivo servido cambió y el `grep` contra `/js/…` no sirve. ⚠️ La marca que existiría es `fecha_proveedor_avisado_en`, que sólo escribe la fase 2 — pero está vacía, **y eso también es ambiguo**: las 16 discrepancias actuales son de partidos ya jugados y la guarda de la 142 las descarta a propósito. ⭐ **Lo único honesto es mirar el panel de Render**, que dice de qué commit es el despliegue activo. ⛔ Y **NO se fuerza** mandando una lista descuadrada de oficiales: si el código viejo sigue puesto, **escribe** y correría los marcadores de una jornada real — una comprobación que corrompe datos cuando falla no es una comprobación (143) |
+| Producción (hasta la 128) | ✅ **AL DÍA, comprobado el 15 de noviembre de 2026.** Marco jaló la noche del 14. Marcas servidas, dos lecturas iguales y CONTROL en cero: `horaPartido` ×5 (121), `usarFechaProveedor` ×2 (124), `reabrirConfirmado` ×2 (125), `interrumpido` ×1 (127), `partidoId` ×2 y `bloqueado` ×19 (128). Y la **129**, que no toca ningún archivo servido, por `tiempoActivoSegundos` de `/readyz`: **37288** —10,4 h— o sea el arranque de esa noche |
 | ⛔ Cómo NO comprobarlo (14 de noviembre de 2026) | **Marco:** *«¿por qué dices que los 4 partidos de vuelta siguen cerrados y con el marcador equivocado, si estoy revisando el marcador y está sin definir y la hora de cierre está bien?»*. Tenía razón: yo repetía **esta misma fila escrita el 10 de octubre** como si fuera de hoy. ⭐ Una fila que dice «comprobado el 10 de octubre» es **verdad como historia y mentira como presente**, y el mes de diferencia no se ve al leerla. Si la frase es «producción está en X», **se vuelve a mirar**, aunque la fila lo diga con fecha y con pruebas |
 | Producción (histórico) | ⚠️ Lo anterior a la 121. Todo lo anterior **sí está puesto: comprobado el 8 de octubre de 2026**, no afirmado — las tres marcas de los últimos commits de código estaban servidas (`panelSinJornadas`, la tarjeta de «Pronósticos» con su `hidden`, y `textoDeInvitacion` ×4, idéntico al local), con CONTROL en cero para una marca inventada y para la versión vieja de esa tarjeta. ⭐ **Cómo se comprueba otra vez:** buscar en lo que sirve Render una marca que sólo exista en la versión nueva —para la 121, `horaPartido` en `/js/jornadas.js`—, dos lecturas seguidas, y un CONTROL que tenga que dar cero. Nunca comparar tamaños (§C) |
-| Base de datos | ✅ Las **16** migraciones corridas. ⭐ La **016** (`016-fecha-del-proveedor.sql`) **ya está en Neon**: Marco la corrió el 10 de octubre y se comprobó con `information_schema` —las dos columnas de `partidos`, con sus tipos—. ⚠️ Se corren **A MANO** en el editor SQL de Neon con el rol dueño: no hay ejecutor automático, y olvidarlo ya costó cuatro pantallas caídas (124) |
+| Base de datos | ✅ Las **17** migraciones corridas. ⭐ La **017** (`017-aviso-de-hora-avisado.sql`) la corrió Marco el **1 de diciembre de 2026** y se comprobó con `information_schema` **más su comentario** —eso distingue «corrió la migración» de «alguien añadió una columna»— y con un CONTROL de una columna inventada que dio cero (142). ⭐ Y esta vez el orden fue el bueno: **la columna existía ANTES de que llegara el código**, así que no hubo ventana que gestionar |
+| Base de datos (histórico) | ✅ La **016** (`016-fecha-del-proveedor.sql`) **ya está en Neon**: Marco la corrió el 10 de octubre y se comprobó con `information_schema` —las dos columnas de `partidos`, con sus tipos—. ⚠️ Se corren **A MANO** en el editor SQL de Neon con el rol dueño: no hay ejecutor automático, y olvidarlo ya costó cuatro pantallas caídas (124) |
 | Pruebas | **725** rápidas + **232** de navegador, en verde y **cero flaky** |
 | ⛔ Estado del CI | **Compruébalo con `node scripts/estado-ci.js`**, no con la memoria. ⚠️ Estuvo **cinco corridas en rojo, del 10 de octubre al 14 de noviembre**, y no lo rompió ningún cambio: la **auditoría de dependencias** se puso roja sola cuando se publicaron cuatro avisos contra un `package-lock.json` congelado. Arreglado con cinco saltos de parche (130), `npm audit --omit=dev` en **0 vulnerabilidades**. ⭐ Y el correo de GitHub nombra el *workflow* —que se llama «Pruebas»—, **no el paso**: las pruebas estaban verdes en las cinco |
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
-| ✅ Cómputo en Neon | **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
+| ✅ Cómputo en Neon | ⭐ **PILLADO DORMIDO el 4 de diciembre**: al conectar, el arranque del computo daba **57 SEGUNDOS**, o sea que se desperto para atender la consulta — la prueba mas corta de todo este trabajo (143). **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) y ⭐ **la fase 2: la que atrasa se avisa una vez, y 13 avisos viejos que iban a salir de golpe** (142) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) y ⭐ **la fase 2: la que atrasa se avisa una vez, y 13 avisos viejos que iban a salir de golpe** (142) y ⭐ **el estado medido al cerrar: el computo pillado dormido, la Jornada15 completa, y lo que NO se puede afirmar del despliegue** (143) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -24479,6 +24481,166 @@ mutaciones, cada una rompe SOLO su prueba:
   una hora puede haberla movido el sistema.
 - Y lo de siempre: la notificación al teléfono, el icono en iPhone y el ciclo
   del borrador.
+
+---
+
+### 📌 Entrada 143 — 4 de diciembre de 2026 — Dónde queda todo: estado medido al cerrar
+
+**Objetivo:** Marco: *«guarda en el md todo lo que tenemos hasta ahora»*. Tres
+días desde la última entrada, así que **todo lo de abajo está medido hoy contra
+producción**, no redactado de memoria.
+
+## ⭐ LO QUE SE PUEDE AFIRMAR, PORQUE SE MIDIÓ
+
+### El cómputo de Neon se duerme, y se le pilló dormido
+
+```
+al conectar: pg_postmaster_start_time() -> 57 SEGUNDOS de encendido
+```
+
+⭐ **Se despertó para atenderme.** Es la mejor prueba posible de que la tregua
+(129) más la sonda de salud en `/healthz` (131) hacen su trabajo: el 15 de
+noviembre llevaba **21 días sin una sola suspensión**.
+
+### La Jornada15 cerró completa
+
+```
+Jornada16    23 partidos | con marcador  0 | por jugar 23   <- nueva
+Jornada15    24 partidos | con marcador 24 | por jugar  0   ✅
+Jornada14    21 partidos | con marcador 21 | por jugar  0
+```
+
+⭐ Los dos partidos que el 29 de noviembre no se actualizaban —Chivas vs Pachuca
+y Cruz Azul vs León— y el tercero del día 1 —Boca vs Platense— **se resolvieron
+solos**, sin que nadie tocara nada. Tres de tres, confirmando lo de la 139: el
+proveedor dejando un partido sin estado durante horas **no es una avería, es cómo
+se porta**.
+
+### La base, sana
+
+```
+disco 13 MB | fixtures 310 | zombis 1 | deadlocks 0
+```
+
+El único zombi sigue siendo `Zeledon vs Liberia`, de `costarica` — la quiniela
+marcada como borrada **sin purgar** (134). Es la decisión que sigue esperando.
+
+## ⚠️ LO QUE NO SE PUEDE AFIRMAR, Y POR QUÉ
+
+**¿Está desplegado el código de las entradas 141 y 142?** No lo sé, y conviene
+escribirlo así en vez de suponerlo.
+
+```
+/readyz tiempoActivoSegundos = 215562  ->  59,9 horas
+         o sea que Render arrancó la noche del 1 de diciembre,
+         DESPUÉS de empujar b681c75
+```
+
+Eso es **compatible** con que jalara, pero un reinicio no es un despliegue:
+Render reinicia por otros motivos.
+
+⛔ **Y no hay marca que buscar**: los tres commits pendientes
+—`6c57d0c`, `c29fc62`, `b681c75`— viven enteros en `src/` y `db/`. Ningún
+archivo servido cambió, así que el `grep` contra `/js/...` que vale para las
+entradas de pantalla aquí no sirve.
+
+⭐ **La marca que sí existiría es un efecto en la base**:
+`fecha_proveedor_avisado_en` sólo lo puede escribir la fase 2. Pero hoy está
+vacía en todas las filas, y eso **también es ambiguo**: las 16 discrepancias que
+hay son **todas de partidos ya jugados**, y la guarda de la 142 las descarta a
+propósito. Así que con el código puesto o sin él, el resultado sería el mismo.
+
+⚠️ **La única forma honesta de saberlo es el panel de Render**, que dice de qué
+commit es el despliegue activo. Lo demás sería adivinar con cara de
+comprobación.
+
+⛔ **Y NO se comprobó forzando el otro camino.** El guardia de los oficiales
+(`6c57d0c`) se podría probar mandando una lista descuadrada: si está desplegado
+responde 409 y no escribe nada. **Pero si NO está desplegado, el código viejo
+ESCRIBE** — y correría los marcadores de una jornada real. Una comprobación que
+corrompe datos cuando falla no es una comprobación.
+
+## DÓNDE QUEDÓ CADA COSA DE ESTA TANDA
+
+| Entrada | Qué | Estado |
+|---|---|---|
+| **129** | La tregua: los relojes dejan de despertar a Neon | ✅ desplegado y **medido funcionando** |
+| **131** | La sonda de salud a `/healthz` | ✅ Marco lo cambió en el panel |
+| **132** | El cómputo se duerme, confirmado con 13 días de uso | ✅ reconfirmado hoy |
+| **134** | Limpieza de quinielas de prueba | ✅ hecho; quedan 2 activas |
+| **138** | El guardia de la lista de oficiales | ⏳ **sin confirmar en Render** |
+| **141** | La hora adelantada se aplica sola | ⏳ **sin confirmar, y sin verse funcionar** |
+| **142** | La hora atrasada se avisa una vez | ⏳ idem; la migración **017 sí está corrida** |
+
+## LO QUE FALTA, ORDENADO POR QUIÉN LO TIENE QUE HACER
+
+### De Marco
+
+1. 📌 **Confirmar en el panel de Render de qué commit es el despliegue.** Es lo
+   único que cierra la duda de arriba. Si no es `b681c75`, jalar.
+2. 📌 **La cifra de CU-hrs de DICIEMBRE** en la página de uso de Neon. Hoy es día
+   4, así que todavía no dice mucho; a fin de mes sí. ⚠️ La de noviembre **no
+   sirve**: mezcla tres regímenes. La estimación con 97 días de historia es
+   **45 CU-hrs/mes (~$4,78)**, contra las ~197 de antes.
+3. 📌 **¿Purgar `costarica` (34633b8d)?** Quitaría el único zombi.
+4. ⚠️ **Los otros dos administradores no tienen notificación.** `Hespinoza` y
+   `ESPINOZA` sólo recibirán los avisos de hora **por correo**; sólo `makin1986`
+   tiene un navegador suscrito. No es del código: hay que activarlo en la
+   aplicación.
+
+### Sin comprobar en el mundo real
+
+- ⏳ **Los dos avisos de hora** (141 y 142). La próxima jornada con una
+  discrepancia **de un partido por jugarse** los enseñará. ⚠️ Y conviene
+  recordar que **el estreno no avisará de nada**: las 16 discrepancias actuales
+  son de partidos jugados, y eso es lo correcto, no un fallo.
+- ⏳ **El pestillo sigue sin verse decir «no»** (125). El que sirve es **Club
+  América vs Tijuana** (Jornada 2), que no tiene marcador oficial.
+- ⏳ La notificación al teléfono, el icono en iPhone y el ciclo del borrador.
+
+### Deuda anotada
+
+- La marca de «hora tocada a mano» — ⭐ con más razón desde la 141, porque ahora
+  **una hora puede haberla movido el sistema** y en la pantalla no se distingue.
+- El caso que la 138 **no** cierra: si entre cargar la pantalla de oficiales y
+  guardar se borra un partido **y** se añade otro, la cantidad coincide y los
+  marcadores se corren igual. Cerrarlo pide emparejar por `partidoId`.
+- Tres amarillos casi idénticos; `.match-score` a medio resolver.
+
+## EL ESTADO DE LAS COMPROBACIONES
+
+```
+npm run check               válido
+npm test                    725/725
+CI=true npx playwright test 232/232, sin flaky
+node scripts/estado-ci.js   #123 en verde
+node scripts/auditar-bitacora.js   79/79
+git log origin/main..main   vacío: todo empujado
+```
+
+**Archivos modificados:** ninguno del proyecto. Esta entrada es el estado.
+
+**Hallazgos nuevos:**
+
+1. ⭐ **Pillar al cómputo con 57 segundos de encendido vale más que cualquier
+   medición de ritmo.** No dice «se duerme a veces»: dice que estaba dormido
+   cuando llegué. La prueba más corta de todo este trabajo.
+2. ⛔ **La ausencia de una marca puede ser ambigua, y hay que decirlo.**
+   `fecha_proveedor_avisado_en` vacía es compatible con «no está desplegado» y
+   con «está desplegado y no hubo ocasión». ⚠️ Escribirlo como «no está
+   desplegado» habría sido inventar, y como «sí lo está» también.
+3. ⛔ **Una comprobación que corrompe datos cuando falla no es una
+   comprobación.** Se podía forzar el guardia de los oficiales mandando una
+   lista descuadrada — pero si el código viejo sigue puesto, **escribe**, y
+   correría los marcadores de una jornada real. Se descartó por eso.
+4. ⭐ **Tres de tres partidos «atascados» se resolvieron solos.** Lo que en la
+   123 fue un incidente y en la 139 una sospecha, hoy es un patrón con tres
+   casos: el proveedor publica tarde y el sincronizador lo recoge. **No hacer
+   nada era la respuesta correcta las tres veces.**
+
+**Pendiente / siguiente paso:** lo de arriba, en «lo que falta». ⭐ Y lo primero
+al retomar es el punto 1 de Marco: **saber de qué commit es el despliegue**,
+porque tres entradas de trabajo dependen de esa respuesta.
 
 ---
 
