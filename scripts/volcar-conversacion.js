@@ -24,10 +24,81 @@
 const fs = require('fs');
 const readline = require('readline');
 
-const [salida, ...archivos] = process.argv.slice(2);
+/*
+ * ============================================================================
+ * ⛔ `--previo`: LO QUE YA NO TIENE TRANSCRIPT NO SE PUEDE REGENERAR
+ * ============================================================================
+ *
+ * El volcado del 22 de octubre de 2026 salió de DOS transcripts. El 4 de
+ * diciembre sólo quedaba uno: el otro se había borrado, y con él la única copia
+ * de la conversación del **1 de septiembre**, salvo la que vivía dentro del
+ * propio `conversacion.md`.
+ *
+ * Regenerar a ciegas habría sobrescrito ese archivo con uno que empieza el 3 de
+ * septiembre, y el día 1 se habría perdido para siempre sin que nada fallara.
+ *
+ * ⭐ Así que `--previo conversacion.md` copia del volcado anterior **los días
+ * enteros anteriores al primer evento de los transcripts**, tal cual estaban, y
+ * los marca como conservados. Como el archivo nuevo vuelve a llevarlos dentro,
+ * la próxima regeneración con `--previo` los vuelve a conservar: se arrastran
+ * solos, sin que nadie tenga que acordarse.
+ *
+ * ⚠️ Sólo días ENTEROS y estrictamente anteriores. Un día a medias —partido
+ * entre un transcript perdido y uno vivo— se regenera desde el vivo, y lo que
+ * tuviera del perdido se pierde: mezclar trozos de dos fuentes en un mismo día
+ * podría duplicar o desordenar mensajes, y eso es peor que avisar.
+ */
+const argumentos = process.argv.slice(2);
+let previo = null;
+const iPrevio = argumentos.indexOf('--previo');
+if (iPrevio >= 0) {
+  previo = argumentos[iPrevio + 1];
+  argumentos.splice(iPrevio, 2);
+}
+
+const [salida, ...archivos] = argumentos;
 if (!salida || !archivos.length) {
-  console.error('uso: node volcar-conversacion.js <salida.md> <transcript.jsonl...>');
+  console.error('uso: node volcar-conversacion.js <salida.md> [--previo <volcado-anterior.md>] <transcript.jsonl...>');
   process.exit(2);
+}
+
+/* «1 de septiembre de 2026» -> 20260901, para comparar días sin zonas horarias. */
+function diaComoNumero(texto) {
+  const m = String(texto).match(/(\d{1,2}) de ([a-záéíóú]+) de (\d{4})/i);
+  if (!m) return null;
+  const mes = MESES.indexOf(m[2].toLowerCase());
+  if (mes < 0) return null;
+  return Number(m[3]) * 10000 + (mes + 1) * 100 + Number(m[1]);
+}
+
+/**
+ * Los días del volcado anterior que son anteriores a `primerDia`, con su texto
+ * tal cual y cuántos mensajes de cada uno traen.
+ */
+function diasConservados(rutaPrevio, primerDia) {
+  if (!rutaPrevio) return [];
+  const texto = fs.readFileSync(rutaPrevio, 'utf8');
+
+  /*
+   * Se corta en cada «## 📅 » y se descarta lo que hay antes del primero, que
+   * es la cabecera del volcado viejo y NO se conserva: sus cifras eran suyas.
+   * El final del último trozo se recorta en el pie («---» y «*Generado…*»).
+   */
+  const trozos = texto.split(/^## 📅 /m).slice(1);
+  const conservados = [];
+  for (const trozo of trozos) {
+    const cabecera = trozo.split('\n')[0];
+    const dia = diaComoNumero(cabecera);
+    if (dia === null || dia >= primerDia) continue;
+    const cuerpo = trozo.replace(/\n---\n\n\*Generado desde[\s\S]*$/, '').trimEnd();
+    conservados.push({
+      cabecera,
+      cuerpo: '## 📅 ' + cuerpo,
+      marco: (cuerpo.match(/^### 👤 Marco/gm) || []).length,
+      claude: (cuerpo.match(/^### 🤖 Claude/gm) || []).length
+    });
+  }
+  return conservados;
 }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
@@ -73,7 +144,30 @@ const textoDe = contenido => {
  * Se quita el envoltorio en vez de descartar el mensaje entero: si además
  * llevara texto suyo, ese texto se conserva.
  */
-const limpiar = t => t
+/*
+ * ⭐ LO QUE MARCO PEGA SE CONSERVA, PERO SIN SU ENVOLTORIO.
+ *
+ * Desde noviembre de 2026 el entorno envuelve el texto pegado en
+ * `<pasted_content id="…">`. Lo de dentro ES de Marco —el 14 de noviembre pegó
+ * así dos pantallas de uso de Neon, y sin ellas no se entiende el diagnóstico
+ * de la factura—, así que no se puede descartar. Pero la etiqueta y su id son
+ * del entorno, y el id no significa nada para quien lee.
+ *
+ * Se presenta como un bloque de texto con una nota de que es pegado y no
+ * escrito: no es lo mismo «Marco dijo esto» que «Marco enseñó esto».
+ */
+/*
+ * ⚠️ La etiqueta de CIERRE también lleva el atributo —`</pasted_content id=…>`,
+ * no `</pasted_content>`—. La primera versión exigía el cierre limpio, no
+ * desenvolvió nada, y lo cazó `comprobar-volcado.js` con sus dos marcas. Por eso
+ * el comprobador tiene esa envoltura en su lista.
+ */
+const desenvolverPegado = t => t.replace(
+  /<pasted_content[^>]*>([\s\S]*?)<\/pasted_content[^>]*>/g,
+  (_, dentro) => '\n*(texto que Marco pegó:)*\n\n```text\n'
+    + dentro.trim().replace(/```/g, "'''") + '\n```\n');
+
+const limpiar = t => desenvolverPegado(t)
   .replace(/<ide_opened_file>[\s\S]*?<\/ide_opened_file>/g, '')
   .replace(/<ide_selection>[\s\S]*?<\/ide_selection>/g, '')
   .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
@@ -99,7 +193,25 @@ const eventos = [];
  */
 const cuenta = { marco: 0, claude: 0, herramientas: 0,
   marcadoresDeImagen: 0, imagenesIncrustadas: 0,
-  interrupciones: 0, notificaciones: 0, resumenes: 0 };
+  interrupciones: 0, notificaciones: 0, resumenes: 0,
+  /* Las que llegan con `promptSource: "sdk"`, o sea disfrazadas de Marco. */
+  notificacionesDisfrazadas: 0,
+  comandos: 0, pegados: 0, conservadosMarco: 0, conservadosClaude: 0 };
+
+/*
+ * ⭐ LOS COMANDOS QUE MARCO EJECUTA SON ACCIONES SUYAS, no ruido del entorno.
+ *
+ * `/model opus`, por ejemplo, llega sin `promptSource` y envuelto en
+ * `<command-name>` y compañía. No son palabras de Marco —no van bajo su
+ * nombre— pero SÍ son algo que hizo, y explica cosas: un cambio de modelo a
+ * mitad de sesión cambia quién responde. Se dice qué comando fue.
+ */
+function comandoDe(texto) {
+  const nombre = (texto.match(/<command-name>([^<]*)<\/command-name>/) || [])[1];
+  if (!nombre) return null;
+  const args = (texto.match(/<command-args>([^<]*)<\/command-args>/) || [])[1] || '';
+  return (nombre.trim() + ' ' + args.trim()).trim();
+}
 
 (async () => {
   for (const archivo of archivos) {
@@ -145,6 +257,13 @@ const cuenta = { marco: 0, claude: 0, herramientas: 0,
         }
 
         if (j.promptSource !== 'sdk') {
+          /* Un comando que Marco ejecutó: acción suya, no palabras suyas. */
+          const comando = comandoDe(bruto);
+          if (comando) {
+            cuenta.comandos++;
+            eventos.push({ ts: j.timestamp, clase: 'comando', texto: comando });
+            continue;
+          }
           /* Imagen pegada, interrupción, u otra cosa del entorno. */
           if (/^\[Image/.test(bruto)) { cuenta.marcadoresDeImagen++; eventos.push({ ts: j.timestamp, clase: 'imagen' }); }
           else if (/interrupted/i.test(bruto)) { cuenta.interrupciones++; eventos.push({ ts: j.timestamp, clase: 'interrupcion' }); }
@@ -158,8 +277,11 @@ const cuenta = { marco: 0, claude: 0, herramientas: 0,
          */
         if (TRAE_NOTIFICACION.test(bruto)) {
           cuenta.notificaciones++;
+          cuenta.notificacionesDisfrazadas++;
           eventos.push({ ts: j.timestamp, clase: 'notificacion' });
         }
+
+        if (/<pasted_content/.test(bruto)) cuenta.pegados++;
 
         const texto = limpiar(bruto);
         if (!texto) continue;
@@ -199,23 +321,73 @@ const cuenta = { marco: 0, claude: 0, herramientas: 0,
   const primera = enCostaRica(eventos[0].ts);
   const ultima = enCostaRica(eventos[eventos.length - 1].ts);
 
+  /* Los días que sólo existen ya en el volcado anterior (ver `--previo`). */
+  const conservados = diasConservados(previo, diaComoNumero(primera.dia));
+  for (const d of conservados) {
+    cuenta.conservadosMarco += d.marco;
+    cuenta.conservadosClaude += d.claude;
+  }
+  const totalMarco = cuenta.marco + cuenta.conservadosMarco;
+  const totalClaude = cuenta.claude + cuenta.conservadosClaude;
+  const desde = conservados.length ? conservados[0].cabecera : primera.dia;
+
+  const megas = archivos.reduce((s, a) => s + fs.statSync(a).size, 0) / 1024 / 1024;
+
   const out = [];
   out.push('# Conversación completa — Quiniela Deportiva Global');
   out.push('');
   out.push('> Volcado del diálogo de trabajo, extraído del transcript real y **no');
   out.push('> reconstruido de memoria**. Regenerado entero, no pegado por trozos.');
   out.push('');
-  out.push(`**Periodo:** del ${primera.dia} al ${ultima.dia}, hora de Costa Rica.`);
+  out.push(`**Periodo:** del ${desde} al ${ultima.dia}, hora de Costa Rica.`);
   out.push('');
-  out.push(`**Qué contiene:** los **${cuenta.marco} mensajes de Marco** y las`);
-  out.push(`**${cuenta.claude} respuestas escritas de Claude**, en orden, con su hora.`);
+  out.push(`**Qué contiene:** los **${totalMarco} mensajes de Marco** y las`);
+  out.push(`**${totalClaude} respuestas escritas de Claude**, en orden, con su hora.`);
+  if (conservados.length) {
+    out.push('');
+    out.push(`⚠️ De ellos, **${cuenta.conservadosMarco} de Marco y ${cuenta.conservadosClaude} de Claude** vienen del`);
+    out.push(`volcado anterior y no del transcript: son ${conservados.length === 1 ? 'el día' : 'los días'}`);
+    out.push(`**${conservados.map(d => d.cabecera).join(', ')}**, cuyo transcript ya no existe. Van marcados`);
+    out.push('donde empiezan. Ver «Cómo se hizo este archivo» al final de la cabecera.');
+  }
+  out.push('');
+
+  /*
+   * ============================================================================
+   * ⭐ CÓMO LEER ESTO, que es para lo que existe
+   * ============================================================================
+   *
+   * Marco, 4 de diciembre de 2026: *«la idea es que si yo cierro todo y lo abro
+   * de nuevo, leyendo conversacion.md y la bitácora, entiendas todo,
+   * absolutamente todo»*. Así que la cabecera dice por dónde empezar y qué hay
+   * en cada sitio, en vez de dejar que quien llegue lo deduzca de 1 MB.
+   */
+  out.push('## 🧭 Cómo leer esto junto con la bitácora');
+  out.push('');
+  out.push('Son dos archivos y cada uno contesta una cosa distinta:');
+  out.push('');
+  out.push('| Archivo | Qué contesta | Por dónde empezar |');
+  out.push('|---|---|---|');
+  out.push('| `avance_proyecto.md` | **Qué se hizo, por qué, y en qué estado quedó.** Es el registro del trabajo, con cada decisión razonada | El **PUNTO DE PARTIDA** de arriba, y sobre todo la tabla «📍 Dónde quedó todo». Luego la última entrada de la bitácora (§19) |');
+  out.push('| `conversacion.md` (éste) | **Qué se habló**: lo que pidió Marco con sus palabras, lo que se le propuso, lo que decidió y lo que corrigió | El **índice por días** de abajo, para ir al tramo que interese |');
+  out.push('');
+  out.push('⭐ **Las decisiones de Marco están aquí con sus palabras**, y eso la bitácora sólo');
+  out.push('lo cita. Cuando algo del código parezca raro —«¿por qué la hora del proveedor');
+  out.push('se aplica sola en una dirección y no en la otra?»—, la respuesta suele estar en');
+  out.push('cómo lo pidió él.');
+  out.push('');
+  out.push('⚠️ **Los resúmenes automáticos del sistema** (plegados, en inglés) son los');
+  out.push('trozos más densos del archivo: cada uno resume lo que pasó antes de que la');
+  out.push('sesión se quedara sin memoria. Si hay prisa, leerlos de corrido da el hilo.');
+  out.push('');
+  out.push('## 📋 Qué hay dentro y qué no');
   out.push('');
   out.push('**Qué NO contiene, y conviene saberlo antes de leerlo:**');
   out.push('');
   out.push(`- Las **llamadas a herramientas y sus salidas** —leer archivos, buscar,`);
   /* Punto de millar escrito a mano: `toLocaleString` mete un espacio fino. */
   const conMillar = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  out.push(`  editar, correr pruebas—. Son **${conMillar(cuenta.herramientas)}** y ocupan los 65 MB`);
+  out.push(`  editar, correr pruebas—. Son **${conMillar(cuenta.herramientas)}** y ocupan casi todos los ${Math.round(megas)} MB`);
   out.push('  del transcript; meterlas haría el documento ilegible. En su lugar queda una');
   out.push('  línea con cuántas hubo entre un mensaje y el siguiente, para que no parezca');
   out.push('  que ahí no pasó nada.');
@@ -235,33 +407,94 @@ const cuenta = { marco: 0, claude: 0, herramientas: 0,
     ? '**1 interrupción**' : `**${cuenta.interrupciones} interrupciones**`;
   out.push(`  ${interrup}. Queda la nota de que las hubo, porque son acciones`);
   out.push('  suyas, pero no son palabras suyas.');
+  out.push(`- Los **${cuenta.comandos} comandos** que Marco ejecutó en la herramienta (cambiar de modelo,`);
+  out.push('  por ejemplo). Son acciones suyas y se dice cuál fue, pero no van bajo su');
+  out.push('  nombre como si fueran un mensaje.');
   out.push('');
-  out.push('⚠️ La versión de septiembre de este archivo publicó esos resúmenes **bajo el');
-  out.push('nombre de Marco** hasta que él lo notó. Y al regenerarlo volvió a pasar con');
-  out.push('otra cosa: de las **37** notificaciones de tareas, **5 vienen marcadas en el');
-  out.push('transcript como si las hubiera escrito él** (`promptSource: "sdk"`, igual que');
-  out.push('sus mensajes de verdad). O sea que clasificar por ese campo NO basta.');
-  out.push('');
-  out.push('⭐ Así que ahora se mira **el campo y el contenido**: `promptSource` dice de');
-  out.push('dónde dice venir un mensaje, y la envoltura del texto dice lo que es. Y se');
-  out.push('enumeraron todas las envolturas presentes entre sus mensajes antes de filtrar,');
-  out.push('en vez de parchear la primera que se vio. Por eso aquí pone');
-  out.push(`**${cuenta.marco} mensajes de Marco** y no 230: esos cinco no eran suyos.`);
+  out.push(`**En este volcado:** de las **${cuenta.notificaciones}** notificaciones de tareas, **${cuenta.notificacionesDisfrazadas}** venían`);
+  out.push('marcadas en el transcript como si las hubiera escrito Marco (`promptSource:');
+  out.push('"sdk"`, igual que sus mensajes de verdad). Clasificar por ese campo NO basta:');
+  out.push('se mira **el campo y el contenido**.');
+  if (cuenta.pegados) {
+    out.push('');
+    out.push(`Y **${cuenta.pegados} mensajes** suyos traen texto que **pegó** —no que escribió—, presentado`);
+    out.push('como bloque aparte con la nota *(texto que Marco pegó:)*.');
+  }
   out.push('');
   out.push('⚠️ Esto es **la conversación**, no el registro del trabajo. Qué se cambió, por');
   out.push('qué, qué falló y qué quedó pendiente está en `avance_proyecto.md`.');
   out.push('');
   out.push('⚠️ Y acaba donde acababa el transcript al generarlo: los últimos mensajes,');
-  out.push('incluido el que pidió este archivo, no pueden estar dentro.');
+  out.push('incluido el que pidió este archivo, pueden no estar dentro.');
   out.push('');
-  out.push('⛔ **El transcript CRECE mientras se lee**, porque la sesión que lo analiza se');
-  out.push('va escribiendo dentro de él: creció de 63,4 a 63,6 MB en los minutos que llevó');
-  out.push('generar esto. Por eso las cifras de arriba salen de **la misma pasada** que');
-  out.push('escribió el archivo. Medirlas con una sonda aparte daba un número distinto cada');
-  out.push('vez —1620, 1625, 1626, 1627 para lo mismo—, y no era un fallo de la sonda.');
+  out.push('⛔ **Este archivo NO va al repositorio**, que es público: contiene correos de');
+  out.push('usuarios y datos de la conversación que no son para publicar. Se excluye a mano');
+  out.push("en cada commit (`git add -A -- . ':!conversacion.md' ':!conversion.md'`).");
+  out.push('');
+
+  /* ---------- El índice por días ---------- */
+  out.push('## 🗂️ Índice por días');
+  out.push('');
+  out.push('Cuántos mensajes de Marco hubo cada día, y cómo empezó el primero. Sirve para');
+  out.push('encontrar un tramo sin leer el archivo entero.');
+  out.push('');
+  const porDia = new Map();
+  for (const d of conservados) {
+    porDia.set(d.cabecera, { n: d.marco, primero: '(conservado del volcado anterior)' });
+  }
+  for (const e of juntados) {
+    if (e.clase !== 'marco') continue;
+    const { dia } = enCostaRica(e.ts);
+    if (!porDia.has(dia)) {
+      const corto = e.texto.replace(/\s+/g, ' ').trim();
+      porDia.set(dia, { n: 0, primero: corto.length > 90 ? corto.slice(0, 90) + '…' : corto });
+    }
+    porDia.get(dia).n += 1;
+  }
+  out.push('| Día | Mensajes de Marco | Cómo empezó |');
+  out.push('|---|---|---|');
+  for (const [dia, info] of porDia) {
+    /* Las barras rompen la tabla de Markdown. */
+    out.push(`| ${dia} | ${info.n} | ${info.primero.replace(/\|/g, '/')} |`);
+  }
+  out.push('');
+
+  /* ---------- Cómo se hizo, al final de la cabecera ---------- */
+  out.push('## ⚙️ Cómo se hizo este archivo');
+  out.push('');
+  out.push(`Con \`scripts/volcar-conversacion.js\`, desde ${archivos.length} transcript(s) que suman`);
+  out.push(`${Math.round(megas)} MB${previo ? ', más los días del volcado anterior que ya no tienen transcript' : ''}.`);
+  out.push('Y se comprueba con `scripts/comprobar-volcado.js`, que tiene controles en los');
+  out.push('dos sentidos: un texto limpio que NO debe marcar y uno sucio que SÍ.');
+  out.push('');
+  out.push('Historia de los fallos que este guion ya tuvo, para no repetirlos:');
+  out.push('');
+  out.push('- **Septiembre de 2026**: la primera versión publicó los resúmenes automáticos');
+  out.push('  **bajo el nombre de Marco** hasta que él lo notó.');
+  out.push('- **Octubre de 2026**: al rehacerlo, **5 de 37** notificaciones de tareas venían');
+  out.push('  marcadas como si fueran suyas y volvieron a colarse. De ahí la regla de mirar');
+  out.push('  el campo y el contenido, y de **enumerar todas las envolturas antes de filtrar**.');
+  out.push('  En esa misma vuelta el transcript creció de 63,4 a 63,6 MB mientras se leía,');
+  out.push('  y por eso las cifras salen de la misma pasada que escribe el archivo.');
+  out.push('- **4 de diciembre de 2026**: el volcado de octubre salía de DOS transcripts y');
+  out.push('  sólo quedaba uno. Regenerar a ciegas habría borrado el **1 de septiembre**,');
+  out.push('  que ya sólo existía dentro de este archivo. De ahí `--previo`. Y aparecieron');
+  out.push('  dos envolturas nuevas, enumeradas antes de tocar nada: el texto pegado');
+  out.push('  (`<pasted_content>`) y los comandos (`/model`).');
   out.push('');
   out.push('---');
   out.push('');
+
+  /* ---------- Los días conservados, tal cual estaban ---------- */
+  for (const d of conservados) {
+    out.push('');
+    out.push(`> 📦 **Día conservado del volcado anterior.** El transcript de donde salió`);
+    out.push('> ya no existe, así que esto es una copia de lo que había en `conversacion.md`');
+    out.push('> y no se puede regenerar ni volver a comprobar contra el original.');
+    out.push('');
+    out.push(d.cuerpo);
+    out.push('');
+  }
 
   let diaActual = '';
 
@@ -307,6 +540,11 @@ const cuenta = { marco: 0, claude: 0, herramientas: 0,
       out.push('```');
       out.push('');
       out.push('</details>');
+      out.push('');
+    } else if (e.clase === 'comando') {
+      const nota = /^\/model\b/.test(e.texto)
+        ? ' Cambia el modelo de Claude con el que se trabaja desde aquí.' : '';
+      out.push(`> ⌨️ *— Marco ejecutó el comando \`${e.texto}\` (${hora}).${nota} —*`);
       out.push('');
     } else if (e.clase === 'entorno') {
       out.push(`> ⚙️ *— Mensaje del entorno (${hora}), no de Marco. —*`);

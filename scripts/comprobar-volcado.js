@@ -19,13 +19,22 @@ const ENVOLTURAS = {
   'resumen de compactación': /This session is being continued/,
   'aviso del sistema': /SYSTEM NOTIFICATION - NOT USER INPUT/,
   'envoltorio del editor': /<ide_opened_file>|<ide_selection>|<system-reminder>/,
-  'marcador de imagen': /^\[Image/
+  'marcador de imagen': /^\[Image/,
+  /*
+   * Las dos del 4 de diciembre de 2026, encontradas enumerando antes de filtrar.
+   * El texto pegado SÍ es de Marco y se conserva —desenvuelto—; lo que no puede
+   * quedar bajo su nombre es la etiqueta con su id interno. Y un comando es una
+   * acción suya, no un mensaje: va en su propia línea, no en su bloque.
+   */
+  'texto pegado sin desenvolver': /<pasted_content/,
+  'comando de la herramienta': /<command-name>|<local-command/
 };
 
 /** El cuerpo del mensaje, hasta donde empiezan los eventos que vienen detrás. */
 function cuerpoDe(trozo) {
   const sinCabecera = trozo.replace(/^.*\n/, '');
-  const corte = sinCabecera.search(/^(> \*—|> 🖼️|> ✋|> 🔔|> ⚙️|<details>)/m);
+  /* `> ⌨️` (comandos) y `> 📦` (días conservados) desde diciembre de 2026. */
+  const corte = sinCabecera.search(/^(> \*—|> 🖼️|> ✋|> 🔔|> ⚙️|> ⌨️|> 📦|<details>)/m);
   return (corte < 0 ? sinCabecera : sinCabecera.slice(0, corte)).trim();
 }
 
@@ -72,15 +81,51 @@ const SUCIO = [
   ''
 ].join('\n');
 
+/*
+ * Y el control de las envolturas nuevas, por separado: un control que sólo
+ * prueba la regla vieja no dice nada de las que se añadieron después.
+ */
+const SUCIO_PEGADO = [
+  '### 👤 Marco *(10:00)*',
+  '',
+  'mira esto: <pasted_content id="abc">Compute 90 CU-hrs</pasted_content>',
+  ''
+].join('\n');
+
+/*
+ * Y uno LIMPIO con texto pegado ya desenvuelto: lo pegado es de Marco y tiene
+ * que poder estar bajo su nombre sin que el comprobador lo marque.
+ */
+const LIMPIO_PEGADO = [
+  '### 👤 Marco *(10:00)*',
+  '',
+  'mira esto:',
+  '*(texto que Marco pegó:)*',
+  '',
+  '```text',
+  'Compute 90 CU-hrs',
+  '```',
+  '',
+  '> ⌨️ *— Marco ejecutó el comando `/model opus` (10:01). —*',
+  ''
+].join('\n');
+
 const cLimpio = revisar(LIMPIO);
 const cSucio = revisar(SUCIO);
+const cSucioPegado = revisar(SUCIO_PEGADO);
+const cLimpioPegado = revisar(LIMPIO_PEGADO);
 
-console.log('CONTROL limpio  (debe dar 0): ' + cLimpio.malos.length
+console.log('CONTROL limpio          (debe dar 0): ' + cLimpio.malos.length
   + (cLimpio.malos.length === 0 ? '  ✔' : '  ⛔ FALSO POSITIVO'));
-console.log('CONTROL sucio   (debe dar 1): ' + cSucio.malos.length
+console.log('CONTROL sucio           (debe dar 1): ' + cSucio.malos.length
   + (cSucio.malos.length === 1 ? '  ✔' : '  ⛔ NO LO DETECTA'));
+console.log('CONTROL pegado sucio    (debe dar 1): ' + cSucioPegado.malos.length
+  + (cSucioPegado.malos.length === 1 ? '  ✔' : '  ⛔ NO LO DETECTA'));
+console.log('CONTROL pegado limpio   (debe dar 0): ' + cLimpioPegado.malos.length
+  + (cLimpioPegado.malos.length === 0 ? '  ✔' : '  ⛔ FALSO POSITIVO'));
 
-if (cLimpio.malos.length !== 0 || cSucio.malos.length !== 1) {
+if (cLimpio.malos.length !== 0 || cSucio.malos.length !== 1
+    || cSucioPegado.malos.length !== 1 || cLimpioPegado.malos.length !== 0) {
   console.error('\n⛔ El comprobador no pasa sus propios controles. No vale lo que diga del archivo.');
   process.exit(2);
 }

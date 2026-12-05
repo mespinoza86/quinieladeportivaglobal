@@ -636,7 +636,7 @@ documento.
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | ⭐ **PILLADO DORMIDO el 4 de diciembre**: al conectar, el arranque del computo daba **57 SEGUNDOS**, o sea que se desperto para atender la consulta — la prueba mas corta de todo este trabajo (143). **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) y ⭐ **la fase 2: la que atrasa se avisa una vez, y 13 avisos viejos que iban a salir de golpe** (142) y ⭐ **el estado medido al cerrar: el computo pillado dormido, la Jornada15 completa, y lo que NO se puede afirmar del despliegue** (143) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) y ⭐ **la fase 2: la que atrasa se avisa una vez, y 13 avisos viejos que iban a salir de golpe** (142) y ⭐ **el estado medido al cerrar: el computo pillado dormido, la Jornada15 completa, y lo que NO se puede afirmar del despliegue** (143) y ⭐ **conversacion.md regenerado: el 1 de septiembre casi se pierde, y dos envolturas nuevas** (144) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -869,17 +869,31 @@ No son tareas: son cosas que están paradas porque las decide él.
 
   | Archivo | Qué es |
   |---|---|
-  | **`conversacion.md`** | ⭐ **El bueno.** 1.016 KB, del 1 de septiembre al 22 de octubre de 2026. **248 mensajes de Marco** y 1.792 respuestas. Regenerado entero el 22 de octubre |
+  | **`conversacion.md`** | ⭐ **El bueno.** 1.311 KB, del 1 de septiembre al **4 de diciembre** de 2026. **298 mensajes de Marco** y 2.155 respuestas. Regenerado entero el 4 de diciembre (144). Lleva una cabecera con **cómo leerlo junto con esta bitácora** y un **índice por días** |
   | `conversion.md` | El viejo, de septiembre. 745 KB, llegaba al día 22. **Queda superado**; borrarlo es decisión de Marco. Su cuenta de «230 mensajes de Marco» está inflada: cinco no eran suyos |
 
-  Se rehace con `node scripts/volcar-conversacion.js <salida.md> <transcripts…>`
-  y se comprueba con `node scripts/comprobar-volcado.js <salida.md>`, que se
-  niega a opinar si no pasa sus propios controles.
+  ⭐ **Leído junto con esta bitácora, es lo que permite retomar en frío**: la
+  bitácora dice qué se hizo y por qué; la conversación, **qué pidió Marco con sus
+  palabras** y qué decidió. Era el objetivo con el que lo pidió.
+
+  ⛔ **El 1 de septiembre YA SÓLO EXISTE DENTRO DE ESTE ARCHIVO.** Su transcript
+  se borró, así que no se puede regenerar desde ninguna otra parte. Por eso se
+  rehace SIEMPRE con `--previo`, que lo arrastra al archivo nuevo:
+
+  > `node scripts/volcar-conversacion.js conversacion.md --previo conversacion.md <transcripts…>`
+
+  y se comprueba con `node scripts/comprobar-volcado.js conversacion.md`, que se
+  niega a opinar si no pasa sus **cuatro** controles.
 
   ⚠️ **Ninguno de los dos se commitea**, y **no hay `.gitignore` que lo
   impida**: un `git add -A` distraído se llevaría los dos dentro. Se excluyen a
-  mano con `git add -A -- . ':!conversacion.md' ':!conversion.md'`. Se buscaron
-  secretos dentro y no hay ninguno.
+  mano con `git add -A -- . ':!conversacion.md' ':!conversion.md'`.
+  ⭐ **Claves y credenciales: ninguna** (buscado el 4 de diciembre con los
+  patrones de la cadena de conexión, la clave del proveedor y la de Brevo).
+  ⛔ **Pero SÍ hay datos personales**: cinco direcciones de correo distintas,
+  incluidas las de **usuarios** que salieron en la conversación del 28 de
+  noviembre al limpiar quinielas. Razón de más para que no llegue nunca al
+  repositorio, que es público.
 
   ⛔ **Y YA SE SABE EL DATO QUE FALTABA: EL REPOSITORIO ES PÚBLICO.**
   Comprobado el 8 de octubre de 2026. Esto estuvo bloqueado semanas por un
@@ -24641,6 +24655,169 @@ git log origin/main..main   vacío: todo empujado
 **Pendiente / siguiente paso:** lo de arriba, en «lo que falta». ⭐ Y lo primero
 al retomar es el punto 1 de Marco: **saber de qué commit es el despliegue**,
 porque tres entradas de trabajo dependen de esa respuesta.
+
+---
+
+### 📌 Entrada 144 — 4 de diciembre de 2026 — `conversacion.md` regenerado: el 1 de septiembre casi se pierde, y dos envolturas nuevas
+
+**Objetivo:** Marco: *«guarda toda la conversación también en conversacion.md,
+la idea es que si yo cierro todo y lo abro de nuevo, leyendo conversacion.md y la
+bitácora, entiendas todo, absolutamente todo»*.
+
+## ⛔ LO QUE CASI SE PIERDE
+
+El volcado del 22 de octubre salió de **dos** transcripts. El 4 de diciembre, en
+la carpeta de la sesión **sólo quedaba uno**: el otro se había borrado.
+
+```
+transcript que queda:  del 3-sep 17:08 al 4-dic   (80 MB)
+volcado de octubre:    del 1-sep al 22-oct
+```
+
+⛔ **El 1 de septiembre sólo existía ya dentro de `conversacion.md`.** Regenerar a
+ciegas desde el transcript que queda habría sobrescrito el archivo con uno que
+empieza el día 3, y ese día se habría perdido para siempre **sin que nada
+fallara** — el guion habría terminado en verde.
+
+⭐ Se notó por mirar el pie del volcado viejo —«*Generado desde 2
+transcript(s)*»— antes de tocarlo, y contar cuántos quedaban.
+
+**El arreglo:** `--previo <volcado-anterior.md>` en `scripts/volcar-conversacion.js`.
+Copia del volcado anterior **los días enteros anteriores al primer evento** de los
+transcripts, tal cual estaban, y los marca como conservados. Como el archivo nuevo
+vuelve a llevarlos dentro, **la próxima regeneración con `--previo` los vuelve a
+conservar sola**: se arrastran sin que nadie tenga que acordarse.
+
+⚠️ Sólo días **enteros** y estrictamente anteriores. Un día partido entre un
+transcript perdido y uno vivo se regeneraría desde el vivo: mezclar trozos de
+dos fuentes en el mismo día podría duplicar o desordenar mensajes, y eso es peor
+que avisar. Aquí no pasó: el día 3 empieza a las 17:08 en los dos.
+
+## ⭐ ENUMERAR ANTES DE FILTRAR, OTRA VEZ, Y OTRA VEZ SALIÓ ALGO
+
+La memoria del proyecto lo dice desde octubre: *«un campo de procedencia no es el
+origen; enumerar antes de filtrar»*. Se enumeraron **todas** las etiquetas que
+aparecen en mensajes de usuario, por procedencia, antes de tocar el guion:
+
+| Envoltura | Dónde | Qué es | El guion de octubre |
+|---|---|---|---|
+| `<pasted_content>` ×2 | mensajes de Marco | las dos pantallas de uso de Neon que pegó el 14-nov | ⚠️ las dejaba con la etiqueta y un id interno |
+| `<command-name>` …×4 | sin procedencia | sus `/model` (dos en septiembre, dos hoy) | lo daba como «mensaje del entorno» sin decir qué |
+| `<anonymous>` ×2 | mensajes de Marco | parte de un error de JavaScript que pegó el 10-oct | ✔ es texto suyo, se queda |
+
+**Los arreglos:**
+
+- Lo **pegado** se conserva —es de Marco y sin ello no se entiende el
+  diagnóstico de la factura— pero desenvuelto, como bloque aparte con la nota
+  *(texto que Marco pegó:)*. No es lo mismo «Marco dijo esto» que «Marco enseñó
+  esto».
+- Los **comandos** salen en su propia línea —«Marco ejecutó el comando `/model
+  opus`»—: son acciones suyas, no palabras suyas.
+
+## ⛔ Y EL COMPROBADOR CAZÓ MI PRIMER ARREGLO
+
+La primera versión no desenvolvió nada: la expresión exigía el cierre
+`</pasted_content>` a secas, y **el cierre también lleva el atributo**
+(`</pasted_content id=…>`). `scripts/comprobar-volcado.js` —con las dos
+envolturas nuevas añadidas a su lista— lo marcó: **2 contaminados**.
+
+⭐ Es exactamente para lo que existe: si no hubiera ampliado su lista **antes** de
+correrlo, habría dado verde y lo pegado habría salido con su etiqueta bajo el
+nombre de Marco.
+
+El comprobador tiene ahora **cuatro controles** y no dos: limpio, sucio, pegado
+sucio (debe marcarlo) y **pegado limpio con un comando** (NO debe marcarlo). Un
+control que sólo prueba la regla vieja no dice nada de las que se añadieron
+después.
+
+## ⭐ LO QUE EL COMPROBADOR NO MIRA, MIRADO APARTE
+
+`comprobar-volcado.js` mira que no haya nada **ajeno** bajo el nombre de Marco.
+No mira lo contrario: que no **falte** nada. Se comprobó con un guion de un solo
+uso, con su propio CONTROL —se le quita un mensaje al volcado nuevo a propósito
+y tiene que notarlo—:
+
+```
+CONTROL: se quita uno a propósito                  -> ✔ lo nota
+mensajes de Marco del volcado viejo que faltan     -> 0      (248 -> 298)
+el 1 de septiembre, viejo contra nuevo             -> IDÉNTICO, 16.998 caracteres
+lo pegado                                          -> desenvuelto, contenido visible
+comandos                                           -> los 4, con su hora
+hasta dónde llega                                  -> 4 de diciembre, incluido el que pidió esto
+```
+
+⚠️ El mensaje que pidió esto **sale dos veces** (19:16 y 19:17), y es fiel al
+transcript: Marco cambió a `/model fable`, lo mandó, cambió a `/model opus` y lo
+volvió a mandar.
+
+## LO QUE AÑADE PARA QUE «SE ENTIENDA TODO»
+
+La cabecera nueva tiene tres apartados que el de octubre no tenía:
+
+1. **🧭 Cómo leer esto junto con la bitácora** — qué contesta cada archivo y por
+   dónde empezar en cada uno. ⭐ Las decisiones de Marco están en la
+   conversación **con sus palabras**, y la bitácora sólo las cita.
+2. **🗂️ Índice por días** — cuántos mensajes de Marco hubo cada día y cómo
+   empezó el primero. Para ir a un tramo sin leer 1,3 MB.
+3. **⚙️ Cómo se hizo este archivo** — y la historia de los tres fallos que ya
+   tuvo el guion (septiembre, octubre, diciembre), para no repetirlos.
+
+⭐ Y las cifras de octubre que la cabecera daba **como actuales** —«37
+notificaciones», «5 disfrazadas», «no 230», «65 MB»— salen ahora **de la misma
+pasada** o están fechadas como historia. Una cifra vieja escrita en presente es
+el fallo que esta bitácora lleva anotado desde la Entrada 120.
+
+**Archivos modificados:**
+
+| Archivo | Cambio |
+|---|---|
+| `scripts/volcar-conversacion.js` | `--previo`; desenvolver lo pegado; los comandos; cabecera nueva con guía, índice y cifras vivas |
+| `scripts/comprobar-volcado.js` | Las dos envolturas nuevas en su lista; cuatro controles en vez de dos |
+| `conversacion.md` | **Regenerado. NO va al repositorio**, que es público |
+
+**Verificación:**
+
+```
+volcado        298 de Marco (4 conservados) · 2155 de Claude (9 conservados)
+               48 notificaciones (5 disfrazadas de Marco) · 5 resúmenes
+               4 comandos · 2 textos pegados · 21 marcadores de imagen
+comprobador    4 controles en verde · 0 contaminados
+sin pérdidas   0 mensajes del volcado viejo faltan · 1-sep idéntico
+tamaño         998 KB -> 1.311 KB
+git            conversacion.md sigue sin seguir (?? en git status)
+```
+
+**Hallazgos nuevos:**
+
+1. ⛔⛔ **Un archivo generado puede ser la ÚNICA copia de algo cuya fuente ya no
+   existe.** `conversacion.md` parecía un derivado regenerable del transcript;
+   para el 1 de septiembre era el original. ⭐ **Antes de regenerar, comprobar que
+   el generador sigue teniendo todas sus fuentes**: el pie del volcado viejo lo
+   decía, y bastaba con leerlo.
+2. ⭐ **«Enumerar antes de filtrar» volvió a encontrar envolturas nuevas.** Tres
+   veces este guion, y tres veces había algo que no estaba: los resúmenes en
+   septiembre, las notificaciones disfrazadas en octubre, lo pegado y los
+   comandos hoy. El entorno cambia; la lista de lo que hay que separar también.
+3. ⭐ **Ampliar el comprobador ANTES de correrlo es lo que lo hizo útil.** Con la
+   lista de octubre habría dado verde sobre un archivo con lo pegado mal.
+4. ⚠️ **Un comprobador de contaminación no comprueba pérdidas.** Son dos preguntas
+   —«¿hay algo que no debería?» y «¿falta algo que debería?»— y la segunda pidió
+   su propia sonda, con su propio control.
+
+**Pendiente / siguiente paso:**
+
+- ⚠️ **El respaldo del volcado de octubre vive en el directorio temporal de la
+  sesión** y desaparecerá. No hace falta —el 1 de septiembre está dentro del
+  nuevo, idéntico— pero conviene saberlo.
+- 📌 **DECISIÓN DE MARCO, pendiente desde octubre:** `conversion.md` es el volcado
+  de **septiembre**, ya superado. ¿Se borra? Y ¿se añaden los dos a
+  `.gitignore`, para dejar de excluirlos a mano en cada commit?
+- ⭐ **La próxima regeneración**: `node scripts/volcar-conversacion.js
+  conversacion.md --previo conversacion.md <transcripts…>`. Con `--previo`
+  siempre, aunque parezca que sobra.
+- Lo demás, igual que en la 143: confirmar en Render el commit del despliegue, la
+  cifra de CU-hrs de diciembre, purgar `costarica`, y las notificaciones de los
+  otros dos administradores.
 
 ---
 

@@ -249,7 +249,14 @@ const PREGUNTAS = [
    * ⚠️ Sin tildes: el guion pasa a minusculas pero NO quita acentos.
    */
   ['¿Se dice que la hora adelantada se aplica sola?', 'SE APLICA SOLA', 'viva'],
-  ['¿Se dice por que la contraria no?', 'minuto 71', 'viva']
+  ['¿Se dice por que la contraria no?', 'minuto 71', 'viva'],
+  /*
+   * ⛔ Lo de la entrada 144. El 1 de septiembre de 2026 ya solo existe dentro
+   * de conversacion.md -su transcript se borro-, asi que regenerar el volcado
+   * SIN --previo lo perderia para siempre y en silencio: el guion terminaria en
+   * verde. Si este aviso desaparece de la cabecera, el de manana no lo sabra.
+   */
+  ['¿Se avisa de regenerar con --previo?', '--previo conversacion.md', 'viva']
 ];
 
 /*
@@ -318,6 +325,8 @@ const NO_DEBE_QUEDAR = [
   ['718 pruebas',  'las rapidas pasaron a 725 con la fase 2 del aviso (142)'],
   ['718 + 232',    'la suma de antes de la entrada 142'],
   ['718/718',      'la corrida de antes de la fase 2'],
+  /* El volcado de la conversacion de octubre, superado el 4 de diciembre (144). */
+  ['248 mensajes de Marco', 'el volcado paso a 298 mensajes al regenerarlo (144)'],
   /* El centinela de la sonda de salud (131). */
   ['709 pruebas',  'las rapidas pasaron a 710 con el centinela de la sonda (131)'],
   ['709 + 232',    'la suma de antes de la entrada 131'],
