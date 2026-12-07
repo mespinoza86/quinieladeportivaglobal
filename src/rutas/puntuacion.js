@@ -39,6 +39,7 @@ const usuariosMod = require('../usuarios');
 const { normalizarMarcador } = require('../validacion');
 const { partidoYaInicio } = require('../fechas');
 const permisos = require('../permisos');
+const tregua = require('../tregua');
 
 /* ==================== La caché del ranking ==================== */
 
@@ -396,6 +397,14 @@ module.exports = function rutasDePuntuacion(app, { requierePermiso, enQuiniela }
     if (r.ok === false) return res.status(404).json({ error: 'Jornada no encontrada.' });
 
     invalidarCacheRanking(req.quiniela.id);
+
+    /*
+     * ⚠️ Un marcador cargado a mano es trabajo nuevo para el latido: publicar
+     * ese final en Telegram y, si cierra la jornada, sus tablas. Sin despertar
+     * la tregua, en una jornada sin partidos del proveedor el latido podría
+     * seguir dormido hasta seis horas (Entrada 145).
+     */
+    tregua.invalidar();
 
     const todas = await jornadasMod.resumen(req.quiniela.id);
     const salida = [];

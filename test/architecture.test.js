@@ -3024,6 +3024,7 @@ test('⛔ cada trabajo del latido corre con SU intervalo, no con el de al lado',
     ['unCiclo', 'INTERVALO_CICLO_SYNC_MS'],
     ['avisarDeCompartir', 'INTERVALO_AVISO_COMPARTIR_MS'],
     ['notificarDeTodas', 'INTERVALO_NOTIFICACIONES_MS'],
+    ['publicarEnTelegram', 'INTERVALO_TELEGRAM_MS'],
     ['resolverTriviasDeTodas', 'INTERVALO_RESOLUCION_TRIVIAS_MS']
   ];
 

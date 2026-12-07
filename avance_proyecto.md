@@ -12,7 +12,7 @@
 
 ---
 
-## 🔖 PUNTO DE PARTIDA — última actualización: 4 de diciembre de 2026
+## 🔖 PUNTO DE PARTIDA — última actualización: 6 de diciembre de 2026
 
 > **Lee esto primero al retomar.** Resume dónde quedó todo y qué hacer a
 > continuación. El detalle de cada paso está en la bitácora (§19).
@@ -24,7 +24,7 @@ git branch --show-current   # debe decir: main
 git status                  # debe estar limpio
 git log --oneline -8        # qué se hizo en la última sesión
 git log origin/main..main   # ⚠️ si sale algo, hay commits SIN EMPUJAR
-npm test                    # 725/725
+npm test                    # 742/742
 npm run test:e2e            # 232/232, ~16 min
 
 node scripts/auditar-bitacora.js   # ¿este archivo sigue respondiendo lo que hace falta?
@@ -78,14 +78,14 @@ entradas de bitácora (040 a 052).
 
 | Qué | Estado |
 |---|---|
-| Pruebas rápidas | **725**, ~2 min |
+| Pruebas rápidas | **742**, ~2 min |
 | Pruebas de navegador | **232**, ~16 min, contra el servidor de verdad |
 | Rutas | **115**, todas sobre PostgreSQL |
 | `server.js` | **Borrado.** Empezó con 5.270 líneas el 14 de agosto |
 | `arrancar.js` | 88 líneas: abre el puerto, comprueba el rol, arranca los relojes |
 | `src/` | 31 módulos + `src/rutas/` (6) |
 | Mongo en el proyecto | **Nada.** Ni `mongoose`, ni `connect-mongo`, ni `mongodb-memory-server` |
-| Base en Neon | ✅ **Las 17 migraciones corridas.** La **017** (`fecha_proveedor_avisado_en`) la corrió Marco el **1 de diciembre de 2026**, y se comprobó con `information_schema` **más su comentario** —eso distingue «corrió la migración» de «alguien añadió una columna»— y con un CONTROL de una columna inventada que dio cero |
+| Base en Neon | ⛔ **La 018 (Telegram) está escrita y SIN CORRER**: hay que pegarla en Neon antes de poner el token del bot (145). ✅ **Las 17 anteriores corridas.** La **017** (`fecha_proveedor_avisado_en`) la corrió Marco el **1 de diciembre de 2026**, y se comprobó con `information_schema` **más su comentario** —eso distingue «corrió la migración» de «alguien añadió una columna»— y con un CONTROL de una columna inventada que dio cero |
 | Producción | ⚠️ **Hay que jalar desde Render.** En GitHub está todo; producción se queda donde se jaló la última vez — mira la fila de Producción del PUNTO DE PARTIDA, que es la que se mantiene al día. En uso, con cuentas y quinielas de verdad |
 | Tráfico a Neon | ✅ **~0,6 GB/mes** de 500, medido. Era 20,4 GB a principios de septiembre. ⚠️ **No es lo que se cobra** |
 | ✅ Cómputo en Neon | ⭐ **Comprobado otra vez el 1 de diciembre**: arrancó ese mismo día, y el ritmo sostenido es **4 escrituras/min —sólo el cerrojo—** contra las 34 constantes de antes. **Era el 100% del recibo**: ~197 CU-hrs/mes a $0,106 → ~$21/mes, casi todo encendido sin nada que hacer. **Arreglado** con la **tregua** (129) más la sonda de salud en `/healthz` (131); confirmado el 28-nov que el cómputo se duerme y despierta en el minuto calculado (132). ⭐ **Estimación con 97 días de historia real: 45 CU-hrs/mes (~$4,78)**, de 100 que da el plan gratuito — 63 de 97 días tienen partidos, media de **6,0 h despierto por día natural** (135). ⚠️ Es un **suelo**: no cuenta el tráfico de los usuarios. Y la cifra de verdad sólo la da la página de uso de Neon, en **diciembre** |
@@ -619,7 +619,7 @@ documento.
 **Lo primero, siempre:** `git branch --show-current` (debe decir `main`),
 `git log --oneline -3`, `git status` y `npm test`.
 
-#### 📍 Dónde quedó todo el 4 de diciembre de 2026
+#### 📍 Dónde quedó todo el 4 de diciembre de 2026 (y lo del 6, Telegram, en la 145)
 
 | | |
 |---|---|
@@ -629,14 +629,14 @@ documento.
 | Producción (hasta la 128) | ✅ **AL DÍA, comprobado el 15 de noviembre de 2026.** Marco jaló la noche del 14. Marcas servidas, dos lecturas iguales y CONTROL en cero: `horaPartido` ×5 (121), `usarFechaProveedor` ×2 (124), `reabrirConfirmado` ×2 (125), `interrumpido` ×1 (127), `partidoId` ×2 y `bloqueado` ×19 (128). Y la **129**, que no toca ningún archivo servido, por `tiempoActivoSegundos` de `/readyz`: **37288** —10,4 h— o sea el arranque de esa noche |
 | ⛔ Cómo NO comprobarlo (14 de noviembre de 2026) | **Marco:** *«¿por qué dices que los 4 partidos de vuelta siguen cerrados y con el marcador equivocado, si estoy revisando el marcador y está sin definir y la hora de cierre está bien?»*. Tenía razón: yo repetía **esta misma fila escrita el 10 de octubre** como si fuera de hoy. ⭐ Una fila que dice «comprobado el 10 de octubre» es **verdad como historia y mentira como presente**, y el mes de diferencia no se ve al leerla. Si la frase es «producción está en X», **se vuelve a mirar**, aunque la fila lo diga con fecha y con pruebas |
 | Producción (histórico) | ⚠️ Lo anterior a la 121. Todo lo anterior **sí está puesto: comprobado el 8 de octubre de 2026**, no afirmado — las tres marcas de los últimos commits de código estaban servidas (`panelSinJornadas`, la tarjeta de «Pronósticos» con su `hidden`, y `textoDeInvitacion` ×4, idéntico al local), con CONTROL en cero para una marca inventada y para la versión vieja de esa tarjeta. ⭐ **Cómo se comprueba otra vez:** buscar en lo que sirve Render una marca que sólo exista en la versión nueva —para la 121, `horaPartido` en `/js/jornadas.js`—, dos lecturas seguidas, y un CONTROL que tenga que dar cero. Nunca comparar tamaños (§C) |
-| Base de datos | ✅ Las **17** migraciones corridas. ⭐ La **017** (`017-aviso-de-hora-avisado.sql`) la corrió Marco el **1 de diciembre de 2026** y se comprobó con `information_schema` **más su comentario** —eso distingue «corrió la migración» de «alguien añadió una columna»— y con un CONTROL de una columna inventada que dio cero (142). ⭐ Y esta vez el orden fue el bueno: **la columna existía ANTES de que llegara el código**, así que no hubo ventana que gestionar |
+| Base de datos | ⛔ **La 018 (`018-publicar-en-telegram.sql`) está SIN CORRER** —es del 6 de diciembre, para Telegram—. Sin ella falla sólo el trabajo de Telegram, nada más (145). ✅ Las **17** anteriores corridas. ⭐ La **017** (`017-aviso-de-hora-avisado.sql`) la corrió Marco el **1 de diciembre de 2026** y se comprobó con `information_schema` **más su comentario** —eso distingue «corrió la migración» de «alguien añadió una columna»— y con un CONTROL de una columna inventada que dio cero (142). ⭐ Y esta vez el orden fue el bueno: **la columna existía ANTES de que llegara el código**, así que no hubo ventana que gestionar |
 | Base de datos (histórico) | ✅ La **016** (`016-fecha-del-proveedor.sql`) **ya está en Neon**: Marco la corrió el 10 de octubre y se comprobó con `information_schema` —las dos columnas de `partidos`, con sus tipos—. ⚠️ Se corren **A MANO** en el editor SQL de Neon con el rol dueño: no hay ejecutor automático, y olvidarlo ya costó cuatro pantallas caídas (124) |
-| Pruebas | **725** rápidas + **232** de navegador, en verde y **cero flaky** |
+| Pruebas | **742** rápidas + **232** de navegador, en verde y **cero flaky** |
 | ⛔ Estado del CI | **Compruébalo con `node scripts/estado-ci.js`**, no con la memoria. ⚠️ Estuvo **cinco corridas en rojo, del 10 de octubre al 14 de noviembre**, y no lo rompió ningún cambio: la **auditoría de dependencias** se puso roja sola cuando se publicaron cuatro avisos contra un `package-lock.json` congelado. Arreglado con cinco saltos de parche (130), `npm audit --omit=dev` en **0 vulnerabilidades**. ⭐ Y el correo de GitHub nombra el *workflow* —que se llama «Pruebas»—, **no el paso**: las pruebas estaban verdes en las cinco |
 | Tráfico a Neon | ✅ Sigue en ~0,6 GB/mes. Se midió otra vez el 21: el arreglo del ciclo sigue puesto (3,62 KB frente a 689 del `SELECT *`). ⚠️ **Y no era esto lo que encarecía la factura** |
 | ✅ Cómputo en Neon | ⭐ **PILLADO DORMIDO el 4 de diciembre**: al conectar, el arranque del computo daba **57 SEGUNDOS**, o sea que se desperto para atender la consulta — la prueba mas corta de todo este trabajo (143). **EL CÓMPUTO SE DUERME. Confirmado el 28 de noviembre de 2026 con trece días de uso real.** `pg_postmaster_start_time()` marcaba **ese mismo día a las 11:52**; hasta el 15 de noviembre marcaba SIEMPRE el 25 de octubre, 21 días sin una suspensión. ⭐ Y despertó **cuando le tocaba**: el primer partido era a las 14:00 y el margen previo de la tregua son 2 h 05 → 11:55. Tres minutos. Funciona por el motivo que se diseñó. ⚠️ Hicieron falta **dos** cosas: la tregua (129) **y** la sonda de salud de Render en `/healthz` en el panel (131) — con `/readyz` la tregua no ahorraba un céntimo. ⭐ El tope se ajusta con `TREGUA_TOPE_MS` (de fábrica 6 h; `0` la apaga) |
 | 📌 Lo que falta saber del coste | **Cuánto bajó la factura.** Desde el código se ve que el cómputo se duerme, **no cuántos CU-hrs lleva el mes**: eso sólo lo dice la página de uso de Neon, que ve Marco. ⚠️ **Mirar DICIEMBRE, no noviembre**: noviembre mezcla tres regímenes —sin tregua hasta el 14, con tregua pero despertada por la sonda el 15, y bien desde entonces— así que su cifra no sirve de referencia. Con la de diciembre se decide el plan gratuito (100 CU-hrs) |
-| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) y ⭐ **la fase 2: la que atrasa se avisa una vez, y 13 avisos viejos que iban a salir de golpe** (142) y ⭐ **el estado medido al cerrar: el computo pillado dormido, la Jornada15 completa, y lo que NO se puede afirmar del despliegue** (143) y ⭐ **conversacion.md regenerado: el 1 de septiembre casi se pierde, y dos envolturas nuevas** (144) |
+| ⭐ Lo que se acabó estos días | **§22 rematado** (104), **la tarjeta de pronóstico** (105), **§23 entero: los tres temas** (106-108), **el refresco que reiniciaba la pantalla** (109), **entrar y ver lo tuyo** (110), **la tarjeta unificada** (111), **el icono propio al instalar** (112), **el menú y la barra reordenados** (113), **las ligas con su país** (114), **la revisión de usabilidad: seis cambios** (115), **el recorrido como usuario y los cinco primeros puntos** (116), **los dos últimos puntos y seis pantallas borradas** (117), **las cuatro mejoras para quien entra por primera vez** (118), **la auditoría de esta bitácora, ejecutable** (119), **los dos datos que la bitácora tenía mal** (120), ⭐ **corregir a mano la hora que el proveedor da mal, con rearme de los avisos** (121) **el volcado de la conversación rehecho, con cinco mensajes que no eran de Marco** (122), **el diagnóstico del proveedor que miente con cara de normalidad** (123), ⭐ **los dos avisos —por qué un partido no tiene marcador, y que el proveedor dice otra hora— más el 500 que tumbó media aplicación** (124) ⭐ **el pestillo: un partido cerrado no se reabre por descuido** (125), **la bitácora al día y el estado exacto al cerrar** (126) ⭐ **el estado INTERRUMPIDO y cómo anular un partido que no se reanuda** (127) ⛔ **el cruce por nombres que confundía la ida con la vuelta, y las siete copias de la regla del cierre en el navegador** (128) y ⭐ **la tregua: los relojes dejan de despertar a Neon por nada, y los dos fallos que salieron de preguntar «¿de qué forma te puedes equivocar?»** (129) y ⛔ **el CI, un mes en rojo por una auditoría que se puso roja sola, y el punto ciego de axios cubierto por fin** (130) y ⛔ **la tregua funcionando y la factura sin bajar: era la sonda de salud de Render** (131) y ✅ **el cómputo durmiéndose de verdad, confirmado con trece días de uso** (132) y ⭐ **el censo de la base: 39 quinielas, 7 con datos, y una causa que había escrito sin comprobar** (133) y ⛔ **la limpieza de las quinielas de prueba, y las tres cosas que dije mal antes de hacerla** (134) y ⭐ **cómo quedó Neon: 45 CU-hrs estimados con 97 días de historia, y las dos cosas que aún pueden morder** (135) y ⭐ **borrar un partido de una jornada en curso, medido: los puntos se restan y nada se corre** (136) y ⛔ **los oficiales aguantan el borrado, pero cargarlos con la pantalla vieja los corre o los borra** (137) y ✅ **el guardia puesto: la lista de oficiales tiene que ser de esta jornada** (138) y ⭐ **dos partidos sin actualizar: era el proveedor, preguntado en directo** (139) y ⭐ **el estado al 1 de diciembre: el cómputo se duerme, 4 escrituras/min y los dos atascados resueltos solos** (140) y ⭐ **la hora que el proveedor adelanta se aplica sola y se avisa; la que atrasa sigue prohibida** (141) y ⭐ **la fase 2: la que atrasa se avisa una vez, y 13 avisos viejos que iban a salir de golpe** (142) y ⭐ **el estado medido al cerrar: el computo pillado dormido, la Jornada15 completa, y lo que NO se puede afirmar del despliegue** (143) y ⭐ **conversacion.md regenerado: el 1 de septiembre casi se pierde, y dos envolturas nuevas** (144) y ⭐ **los resultados solos en un grupo de Telegram: pronósticos al empezar, finales con la tabla de la jornada, y el cierre con la general fijada** (145) |
 
 ##### Qué se puede tocar y esperar que funcione
 
@@ -771,6 +771,17 @@ documento.
   ahí no hay nada que corregir. Se descubrió comprobando la migración, con **13
   discrepancias viejas** que habrían disparado trece avisos de golpe el primer
   día. ⚠️ La discrepancia sí se sigue anotando: **no avisar no es ocultar**.
+- ⭐ **TELEGRAM: LOS RESULTADOS SOLOS EN UN GRUPO** (145). Marco quería
+  WhatsApp, pero gratis y sin riesgo de bloqueo no se puede (el porqué, en la
+  145). Un bot publica en un **grupo cerrado** —sólo escriben administradores y
+  el bot—: los **pronósticos de todos al empezar** cada partido, el **final con
+  la tabla provisional de su jornada**, y al **cerrar la jornada** su tabla y la
+  **general**, fijada arriba. ⛔ Sólo lo que empieza **después de vincular** el
+  grupo (`configuracion.telegram.desde`): sin ese corte, el primer minuto
+  publicaría la temporada entera. ⚠️ **Aún no hay bot**: falta que Marco lo cree,
+  corra la **018** y ponga `TELEGRAM_BOT_TOKEN` en Render; los pasos, en la 145.
+  Sin token, el código no hace nada. ⚠️ Una corrección de marcador **después** de
+  publicada no se re-publica (v1).
 - ⭐ **El pestillo** (125). Si un guardado reabriría el pronóstico de un partido
   ya cerrado, el **servidor** lo rechaza y la pantalla pregunta nombrando el
   partido y las dos horas. Decir «no» no guarda nada.
@@ -862,6 +873,12 @@ Ninguna prueba puede hacerlo: hace falta un partido de verdad, o un teléfono.
 ##### 🙋 DECISIONES QUE ESPERAN A MARCO, NO TRABAJO PENDIENTE
 
 No son tareas: son cosas que están paradas porque las decide él.
+
+- 📌 **TELEGRAM, LO QUE FALTA PARA QUE PUBLIQUE** (145): crear el bot con
+  @BotFather, crear el grupo cerrado con el bot de administrador, correr la
+  **018** en Neon, poner `TELEGRAM_BOT_TOKEN` en Render, y vincular con
+  `node scripts/telegram-vincular.js`. ⚠️ El token **no se pega en el chat ni
+  en el repositorio**, que es público.
 
 - 📌 **`conversacion.md` — EL VOLCADO DEL DIÁLOGO, Y CUÁL DE LOS DOS ES EL
   BUENO.** En la carpeta hay **dos** archivos grandes con la conversación, los
@@ -1033,7 +1050,7 @@ correo que hay que encender.
 > estamos, qué se propone, y qué hace falta de él.
 
 **Dónde estamos: no hay nada a medias.** Todo lo construido está desplegado y
-funcionando, **las dieciseis migraciones corridas**, **725 + 232** pruebas en
+funcionando, **las dieciseis migraciones corridas**, **742 + 232** pruebas en
 verde, el árbol limpio y `main` al día con `origin`. **No hay ninguna tarea
 empezada sin terminar.**
 
@@ -1440,7 +1457,7 @@ Lo que sí conviene saber:
 
 ```bash
 npm start                  # arranca la aplicación. Exige DATABASE_URL
-npm test                   # las 725 pruebas rápidas, ~2 min
+npm test                   # las 742 pruebas rápidas, ~2 min
 npm run test:postgres      # 390 de los módulos ⚠️ NO incluye cobros.test.js
 npm run test:rutas         # solo las 212 del servidor
 npm run test:arquitectura  # solo los 70 centinelas
@@ -2138,7 +2155,7 @@ consulta está en «Lo siguiente».
 | `migrate-legacy.js` | 101 | Migrador de la base anterior. Simulación por defecto. **Lo único que aún habla con MongoDB** |
 | `generar-iconos.ps1` | 129 | Rehace los iconos de `public/iconos/` desde el dibujo. **No se corre en cada despliegue**: los PNG están commiteados. Es de Windows a propósito —usa `System.Drawing`— para no meter una dependencia con binarios nativos por algo que se hace una vez cada dos años (112) |
 
-### 2.5 `test/` — 725 pruebas rápidas y 232 de navegador
+### 2.5 `test/` — 742 pruebas rápidas y 232 de navegador
 
 `npm test` las corre todas en ~50 s, **sin red y sin tocar ninguna base real**:
 por debajo hay un PostgreSQL 18 compilado a WebAssembly (PGlite), así que es
@@ -2155,6 +2172,7 @@ PostgreSQL de verdad y no una imitación.
 | `dominio.test.js` | 505 | 34 | Jornadas, partidos y pronósticos, más ligas favoritas y **el orden por hora** (puras) |
 | `cobros.test.js` | 252 | 19 | **La aritmética del dinero.** Pura: no toca base ni red |
 | `db.test.js` | 235 | 14 | Transacciones, contexto de quiniela y que ninguna tabla se quede sin RLS |
+| `publicar-telegram.test.js` | 382 | 17 | Lo que sale al grupo de Telegram: cuándo, una sola vez, nada de antes de vincular, y el token nunca en un error (145) |
 | `postgres-en-memoria.js` | 167 | — | El arnés de PGlite |
 | `plantillas.js` | 87 | — | Utilidades compartidas |
 
@@ -24818,6 +24836,196 @@ git            conversacion.md sigue sin seguir (?? en git status)
 - Lo demás, igual que en la 143: confirmar en Render el commit del despliegue, la
   cifra de CU-hrs de diciembre, purgar `costarica`, y las notificaciones de los
   otros dos administradores.
+
+---
+
+### 📌 Entrada 145 — 6 de diciembre de 2026 — Los resultados, solos, en un grupo de Telegram
+
+**Objetivo:** Marco: *«a la gente le cuesta eso de las notificaciones, ellos lo
+que sí fijo van a ver es WhatsApp, por eso quiero alguna forma para poder enviar
+por WhatsApp de forma automática»*. Gratis y sin riesgo de bloqueo. Al final:
+*«empecemos con grupo cerrado, por ahora, y después vemos si nos pasamos a un
+canal»*, y lo que quiere ver: *«quiero las tres: resultado final, tablas después
+de cada partido —pero tabla de jornada—, al cerrar jornada tabla de jornada y
+tabla general»*.
+
+## POR QUÉ NO WHATSAPP (lo que se investigó antes de decidir)
+
+| Camino | Por qué no |
+|---|---|
+| **Brevo + WhatsApp** | Sólo en el plan Professional (≈ 499 $/mes). Y manda a **números**, no a grupos. |
+| **API oficial de grupos de Meta** | Existe desde 2025, pero exige cuenta empresarial con **insignia oficial** (OBA), grupos creados por la empresa y de **8 personas** como mucho. Inútil para un grupo de quiniela. |
+| **API oficial número por número** | Cada mensaje que inicia la empresa necesita **plantilla aprobada** y se cobra; una cuenta nueva llega a 250 personas distintas al día. Gratis sólo se responde dentro de las 24 h siguientes a que la persona escriba. |
+| **Librerías no oficiales** (las que hacen de «WhatsApp Web») | Gratis, pero violan los términos: **riesgo real de bloqueo del número**. Marco descartó cualquier riesgo. |
+
+**Telegram sí**: un bot añadido a un grupo publica cuando quiere, gratis, sin
+plantillas, sin número de teléfono y sin límite práctico para esto (20 mensajes
+por minuto por grupo; aquí salen unos pocos al día).
+
+**Grupo cerrado o canal**: para el bot es lo mismo (`sendMessage` al
+identificador). El grupo cerrado se elige porque los miembros ya entienden un
+grupo; si un día se pasa a canal, basta con volver a vincular. Ningún cambio de
+código.
+
+## QUÉ PUBLICA, Y CUÁNDO
+
+Un trabajo nuevo del latido del planificador, **cada minuto**, con su cerrojo
+(`publicar-telegram`, como los otros avisos: dos instancias de Render no
+publican dos veces). En cada pasada, **en este orden**:
+
+1. **Pronósticos de todos al EMPEZAR el partido.** Reutiliza `paraCompartir`, la
+   misma consulta de la pantalla de compartir —y su regla de «ya empezó»—. Los
+   partidos que arrancan a la misma hora van en **un** mensaje.
+2. **Final** de cada partido terminado: marcador y la **tabla provisional de su
+   jornada**. Si con ese partido termina la jornada, la tabla NO va aquí:
+   *«Con esto termina la jornada. Las tablas, en el siguiente mensaje»* — ponerla
+   en los dos sería la misma tabla dos veces seguidas.
+3. **Cierre** de cada jornada terminada: tabla de la jornada y **tabla general**,
+   en un mensaje que se **fija** arriba del grupo (sin volver a sonar).
+
+⭐ El orden importa: si Render estuvo dormido y un partido empezó y terminó entre
+dos pasadas, el grupo recibe igual los pronósticos antes que el resultado.
+
+Así se ven (con datos de prueba):
+
+```
+⚽ Jornada 17 · empezó a las 15:00
+Los pronósticos de todos:
+
+Saprissa vs Herediano
+Alejandro Rod…  1 - 0
+ana             0 - 0
+Hespinoza       2 - 1
+marco           sin pronóstico
+
+🏁 Finales · Jornada 17
+Saprissa 2 - 1 Herediano
+Alajuelense 1 - 1 Cartaginés
+
+Tabla de Jornada 17 (provisional)
+ 1. Hespinoza       10
+ 2. Alejandro Rod…   3
+ 3. marco            0
+ 3. ana              0
+```
+
+Tablas de tres columnas (puesto, nombre, puntos) en letra de ancho fijo: lo que
+cabe en un teléfono. Nombres de más de 14 letras se recortan con «…».
+
+## ⛔ LAS DECISIONES QUE IMPORTAN
+
+1. ⛔ **Sólo lo que empieza DESPUÉS de vincular el grupo.** Las tres marcas
+   nuevas (migración 018) nacen vacías para **toda la temporada**. Sin el corte
+   por `configuracion.telegram.desde`, el primer minuto publicaría tres meses de
+   resultados. Un grupo vinculado sin fecha válida **no publica nada**.
+2. ⛔ **Se marca DESPUÉS de enviar.** Si Telegram falla, sale en la pasada
+   siguiente. Lo peor posible al revés es un mensaje repetido (si la base falla
+   justo entre el envío y la marca): un repetido se ve y se borra; un hueco no
+   se ve.
+3. ⛔ **El grupo cambia de identificador al cerrarlo.** Quitar a los miembros el
+   permiso de escribir convierte el grupo en «supergrupo» y Telegram le da otro
+   número (`migrate_to_chat_id`). Se guarda el nuevo y se reintenta solo. Sin
+   esto, el grupo se habría quedado sin resultados justo el día que Marco lo
+   cerró.
+4. ⛔ **El token nunca sale en un registro.** Va dentro de la dirección de la API
+   (`/bot<TOKEN>/…`), justo lo que los errores de red copian en su mensaje. Todo
+   error pasa por `ocultarToken`. El token vive sólo en Render
+   (`TELEGRAM_BOT_TOKEN`, `sync: false` en `render.yaml`); **el repositorio es
+   público**.
+5. ⛔ **Los nombres se escapan.** Un jugador o equipo con «<» rompería el HTML y
+   Telegram rechazaría el mensaje entero: ese partido no saldría nunca.
+6. **Un mensaje largo se parte por bloques enteros**, nunca a mitad de una tabla
+   (Telegram admite 4.096 caracteres; se corta en 3.800).
+7. **Sin token no hace nada**, ni toca la base para ello. Se puede desplegar el
+   código antes de crear el bot.
+8. ⭐ **La carga manual de marcadores ahora despierta la tregua**
+   (`tregua.invalidar()` en `POST /api/resultados-oficiales`). Antes no hacía
+   falta; ahora sí: en una jornada sin partidos del proveedor el latido podía
+   estar dormido hasta seis horas, y el final cargado a mano habría tardado
+   eso en salir al grupo.
+
+⚠️ **Lo que NO hace (v1, Marco no lo pidió):** si un marcador se corrige
+**después** de publicado, no se re-publica ni se edita el mensaje. La aplicación
+sí cambia; el grupo se queda con lo publicado. Se puede añadir.
+
+## LA MIGRACIÓN 018
+
+`db/migraciones/018-publicar-en-telegram.sql`: `partidos.telegram_pronosticos_en`,
+`partidos.telegram_final_en`, `jornadas.telegram_cierre_en`. Una marca por cosa
+porque son tres hechos en tres momentos. ⚠️ **Se corre a mano en Neon** antes de
+poner el token. Si el código llega antes, falla **sólo** el trabajo de Telegram
+(su propio try en el latido); las columnas sólo se nombran en consultas del
+propio módulo —nunca en un SELECT compartido, que es lo que tumbó media
+aplicación con la 016—.
+
+## LO QUE TIENE QUE HACER MARCO, EN ORDEN
+
+1. En Telegram, hablar con **@BotFather** → `/newbot` → nombre y usuario del bot.
+   Da un **token**: no se comparte con nadie, ni en el chat.
+2. Crear el grupo, añadir el bot, hacerlo **administrador** con permiso de
+   publicar y de fijar mensajes. En los permisos del grupo, quitar a los
+   miembros «enviar mensajes».
+3. Correr la **migración 018** en el editor SQL de Neon (rol dueño).
+4. En Render → Environment: `TELEGRAM_BOT_TOKEN` = el token. Desplegar.
+5. Vincular: en local, con el token y la `DATABASE_URL` de producción en `.env`,
+   `node scripts/telegram-vincular.js` lista los grupos donde está el bot y las
+   quinielas; `node scripts/telegram-vincular.js "<quiniela>" <chatId>` manda un
+   mensaje de prueba y, **sólo si llega**, guarda el grupo con `desde` = ahora.
+   ⚠️ Esto escribe en producción. Telegram guarda las novedades unas 24 h: si el
+   grupo no aparece, quitar el bot y volver a añadirlo.
+6. Compartir el enlace de invitación del grupo.
+
+## ARCHIVOS
+
+| Archivo | Cambio |
+|---|---|
+| `src/telegram.js` (nuevo) | El transporte: `enviar`, `fijar`, `chatsRecientes`, `ocultarToken`, `escaparHtml`, `partirEnMensajes`. Fuente sustituible: las pruebas no salen a la red. |
+| `src/publicar-telegram.js` (nuevo) | Qué se publica y cuándo: pronósticos, finales, cierres. |
+| `src/planificador.js` | Trabajo `publicarEnTelegram` en el latido, cada `TELEGRAM_INTERVALO_MS` (60 s), con cerrojo. |
+| `src/rutas/puntuacion.js` | `tregua.invalidar()` al cargar marcadores a mano. |
+| `db/migraciones/018-publicar-en-telegram.sql` (nuevo), `db/esquema.sql` | Las tres marcas. |
+| `scripts/telegram-vincular.js` (nuevo) | Listar grupos, vincular (con prueba antes de guardar), desvincular. |
+| `render.yaml` | `TELEGRAM_BOT_TOKEN`, `sync: false`. |
+| `test/publicar-telegram.test.js` (nuevo) | 17 pruebas. Añadido a `test` y `test:postgres`. |
+| `test/architecture.test.js` | El centinela de cadencias incluye el trabajo nuevo. |
+
+## VERIFICACIÓN
+
+```
+node --test test/publicar-telegram.test.js        → 17/17
+npm test                                          → 742/742
+npm run test:arquitectura                         → 89/89
+16 mutaciones + CONTROL                           → 16/16 cazadas, control 0 fallos
+  (sin corte por desde ×3, sin marca ×3, marcar aunque falle, cierre sin
+   terminar, tabla repetida en el último final, no fijar, sin reintento al
+   migrar, nombres y equipos sin escapar, token sin ocultar, partir cortando
+   bloques, anulado como «null - null»); archivos restaurados, sha1 idéntico.
+npx playwright test (completa)                     → 231/232: falló 1 en móvil,
+  al INICIAR SESIÓN (waitForURL de quinielas.html, 30 s)
+esa spec, 3 veces seguidas                        → 35/36, otra prueba distinta,
+  y tardó 3,8 h para lo que son ~3 min: la máquina estaba ahogada o dormida
+esa spec, 3 veces seguidas, otra vez              → 36/36 en 1,2 min
+```
+
+⭐ **Por qué la falla del navegador no es de este cambio:** el servidor de esas
+pruebas arranca con `JOBS_HABILITADOS=false`, así que el trabajo de Telegram
+**no se ejecuta ahí**; y lo único que toca una ruta es `tregua.invalidar()`,
+que pone una variable a `null`. Cayó en el inicio de sesión, cada vez en una
+prueba distinta, y con la máquina tranquila pasa 36/36. ⚠️ Pero es la primera
+vez en semanas que la suite no sale limpia a la primera: si vuelve a pasar con
+la máquina tranquila, hay que mirarlo, no despacharlo.
+
+⚠️ **Nada de esto se ha visto en un grupo de verdad**: no hay bot todavía. Las
+pruebas usan un Telegram de mentira. Lo primero que hay que mirar cuando Marco
+vincule el grupo es que el mensaje de prueba llegue, y luego el primer partido.
+
+**Hallazgos nuevos:**
+1. `src/planificador.js` tiene finales de línea **mezclados** (242 CRLF y 68 LF).
+   Un reemplazo que asume uno solo falla sin tocar nada —bien—, pero conviene
+   saberlo antes de editar a guion.
+
+**Pendiente / siguiente paso:** los pasos de Marco de arriba. Lo demás, igual que
+en la 143–144.
 
 ---
 

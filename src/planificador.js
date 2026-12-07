@@ -48,11 +48,19 @@ const cerrojos = require('./cerrojos');
  * está en `src/tregua.js`.
  */
 const tregua = require('./tregua');
+const telegram = require('./telegram');
+const publicarTelegram = require('./publicar-telegram');
 
 const INTERVALO_CICLO_SYNC_MS = Number(process.env.SYNC_INTERVALO_MS || 60 * 1000);
 const INTERVALO_RESOLUCION_TRIVIAS_MS = 5 * 60 * 1000;
 const INTERVALO_AVISO_COMPARTIR_MS = Number(process.env.AVISO_INTERVALO_MS || 60 * 1000);
 const INTERVALO_NOTIFICACIONES_MS = Number(process.env.NOTIFICACION_INTERVALO_MS || 60 * 1000);
+/*
+ * La publicación en el grupo de Telegram (Entrada 145). Cada minuto, como la
+ * notificación: los pronósticos salen al empezar el partido y un minuto de
+ * retraso ya se nota en el grupo.
+ */
+const INTERVALO_TELEGRAM_MS = Number(process.env.TELEGRAM_INTERVALO_MS || 60 * 1000);
 const JOBS_HABILITADOS = process.env.JOBS_HABILITADOS !== 'false';
 
 const CERROJO_AVISO = 'aviso-de-compartir';
@@ -60,6 +68,13 @@ const TTL_CERROJO_AVISO_MS = 2 * 60 * 1000;
 
 const CERROJO_NOTIFICACION = 'notificacion-push';
 const TTL_CERROJO_NOTIFICACION_MS = 2 * 60 * 1000;
+
+/*
+ * ⛔ Con cerrojo, como los otros avisos: dos instancias de Render a la vez
+ * (un despliegue solapado) publicarían cada resultado DOS veces en el grupo.
+ */
+const CERROJO_TELEGRAM = 'publicar-telegram';
+const TTL_CERROJO_TELEGRAM_MS = 2 * 60 * 1000;
 
 /** Un ciclo de sincronización, con el proveedor de verdad enchufado. */
 function unCiclo(opciones = {}) {
@@ -196,6 +211,27 @@ async function notificarDeTodas({ ahora = new Date() } = {}) {
   }
 }
 
+let publicacionesLanzadas = 0;
+
+/** Publica en Telegram lo que toque. Sin token, no hace nada ni toca la base. */
+async function publicarEnTelegram({ ahora = new Date() } = {}) {
+  if (!telegram.hayToken()) return { omitido: true, motivo: 'sin TELEGRAM_BOT_TOKEN' };
+
+  const titular = `${cerrojos.ID_INSTANCIA}#telegram${++publicacionesLanzadas}`;
+
+  if (!(await cerrojos.tomar(CERROJO_TELEGRAM, TTL_CERROJO_TELEGRAM_MS, ahora, titular))) {
+    return { omitido: true, motivo: 'cerrojo en poder de otra instancia' };
+  }
+
+  try {
+    return await publicarTelegram.publicarDeTodas({ ahora });
+  } finally {
+    await cerrojos.soltar(CERROJO_TELEGRAM, titular).catch(error => {
+      console.error('Error soltando el cerrojo de Telegram:', error.message);
+    });
+  }
+}
+
 let temporizadores = [];
 
 /** Arranca los cuatro relojes. No hace nada si los trabajos están apagados. */
@@ -281,6 +317,7 @@ function arrancar() {
     await correr('la sincronización', INTERVALO_CICLO_SYNC_MS, unCiclo, ahora);
     await correr('el aviso de compartir', INTERVALO_AVISO_COMPARTIR_MS, avisarDeCompartir, ahora);
     await correr('la notificación de los partidos', INTERVALO_NOTIFICACIONES_MS, notificarDeTodas, ahora);
+    await correr('la publicación en Telegram', INTERVALO_TELEGRAM_MS, publicarEnTelegram, ahora);
     await correr('la resolución de trivias', INTERVALO_RESOLUCION_TRIVIAS_MS, resolverTriviasDeTodas, ahora);
   }
 
@@ -310,7 +347,8 @@ module.exports = {
   INTERVALO_CICLO_SYNC_MS, INTERVALO_RESOLUCION_TRIVIAS_MS,
   INTERVALO_AVISO_COMPARTIR_MS, CERROJO_AVISO, TTL_CERROJO_AVISO_MS,
   INTERVALO_NOTIFICACIONES_MS, CERROJO_NOTIFICACION, TTL_CERROJO_NOTIFICACION_MS,
+  INTERVALO_TELEGRAM_MS, CERROJO_TELEGRAM, TTL_CERROJO_TELEGRAM_MS,
   JOBS_HABILITADOS,
-  unCiclo, resolverTriviasDeTodas, avisarDeCompartir, notificarDeTodas,
+  unCiclo, resolverTriviasDeTodas, avisarDeCompartir, notificarDeTodas, publicarEnTelegram,
   arrancar, parar
 };

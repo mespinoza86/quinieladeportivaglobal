@@ -256,7 +256,15 @@ const PREGUNTAS = [
    * SIN --previo lo perderia para siempre y en silencio: el guion terminaria en
    * verde. Si este aviso desaparece de la cabecera, el de manana no lo sabra.
    */
-  ['¿Se avisa de regenerar con --previo?', '--previo conversacion.md', 'viva']
+  ['¿Se avisa de regenerar con --previo?', '--previo conversacion.md', 'viva'],
+  /*
+   * Lo de la entrada 145. Telegram: como se vincula el grupo, y el freno que
+   * impide que el primer minuto publique la temporada entera. Sin ese freno a
+   * la vista, alguien vincula a mano un grupo sin fecha y se pregunta por que
+   * no sale nada -o lo arregla quitandolo, y sale todo-.
+   */
+  ['¿Se dice como vincular el grupo de Telegram?', 'telegram-vincular.js', 'viva'],
+  ['¿Se dice el freno del alud de Telegram?', 'configuracion.telegram.desde', 'viva']
 ];
 
 /*
@@ -330,7 +338,11 @@ const NO_DEBE_QUEDAR = [
   /* El centinela de la sonda de salud (131). */
   ['709 pruebas',  'las rapidas pasaron a 710 con el centinela de la sonda (131)'],
   ['709 + 232',    'la suma de antes de la entrada 131'],
-  ['709/709',      'la corrida de antes del centinela de la sonda']
+  ['709/709',      'la corrida de antes del centinela de la sonda'],
+  /* Telegram (145): las rapidas pasaron de 725 a 742. */
+  ['725/725',      'las rapidas pasaron a 742 con Telegram (145)'],
+  ['725 pruebas',  'las rapidas pasaron a 742 con Telegram (145)'],
+  ['**725**',      'las rapidas pasaron a 742 con Telegram (145)']
 ];
 
 let fallos = 0;

@@ -140,3 +140,14 @@ services:
       # el repositorio.
       - key: SUPERADMIN_EMAILS
         sync: false
+
+      # El bot que publica en el grupo de Telegram (Entrada 145): pronosticos al
+      # empezar cada partido, finales con la tabla de la jornada, y el cierre
+      # con la tabla general. Lo da @BotFather.
+      #
+      # ⛔ Con este token cualquiera publica en el grupo como si fuera la
+      # quiniela: `sync: false`, se pone a mano en el panel y nunca se escribe
+      # en el repositorio, que es publico. Sin poner = no se publica nada y no
+      # se toca la base para ello.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false

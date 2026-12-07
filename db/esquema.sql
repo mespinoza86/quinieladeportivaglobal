@@ -329,6 +329,12 @@ CREATE TABLE jornadas (
    * jornada entera y se manda una sola vez, aunque tenga catorce partidos.
    */
   avisado_2h_en timestamptz,
+  /*
+   * Cuando se publico en Telegram el CIERRE de esta jornada: su tabla y la
+   * general (migracion 018). NULL = sin publicar. Va en la jornada porque el
+   * cierre es de la jornada entera.
+   */
+  telegram_cierre_en timestamptz,
 
   -- ⛔ El bote no puede ser mayor que lo que se cobra: daria un premio de
   -- jornada NEGATIVO, y las cuentas saldrian al reves sin fallar.
@@ -392,6 +398,16 @@ CREATE TABLE partidos (
    * unico de su vida.
    */
   fecha_proveedor_avisado_en timestamptz,
+  /*
+   * Cuando se publicaron en Telegram los pronosticos de todos para este
+   * partido, al empezar; y cuando su marcador final con la tabla provisional
+   * de la jornada (migracion 018). NULL = sin publicar.
+   *
+   * Son las que hacen idempotente el trabajo que publica: sin ellas, cada
+   * reinicio de Render volveria a publicar la jornada entera.
+   */
+  telegram_pronosticos_en timestamptz,
+  telegram_final_en       timestamptz,
   /*
    * Cuando salieron al grupo los pronosticos de este partido (migracion 008).
    * NULL = todavia no. Es lo unico que impide que la pantalla de compartir
